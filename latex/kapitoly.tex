@@ -1,0 +1,1216 @@
+% !TeX root = main.tex
+
+\section{Úvod}
+
+Digitální video představuje v současnosti jeden z nejvýznamnějších zdrojů obrazových dat v oblasti multimédií, počítačového vidění i automatizované analýzy obrazu. S rostoucí dostupností kamerových systémů a výpočetní techniky narůstá také význam metod, které umožňují video data nejen ukládat a přenášet, ale také efektivně analyzovat, upravovat a zlepšovat jejich kvalitu. Jedním z častých problémů, které kvalitu videozáznamu výrazně ovlivňují, je rozmazání obrazu způsobené pohybem kamery nebo objektů ve scéně.
+
+Rozmazání pohybem vede ke ztrátě hran, jemných detailů a vysokofrekvenčních složek obrazu, což negativně ovlivňuje nejen subjektivní kvalitu záznamu, ale také přesnost navazujících úloh, jako je detekce objektů, sledování pohybu nebo sportovní videoanalýza. Tento problém je zvláště výrazný u dynamických scén, například při záznamu sportovních utkání, kde kamera rychle sleduje dění na hřišti a současně dochází k pohybu většího množství objektů.
+
+Jedním z významných nástrojů pro analýzu a zpracování obrazu ve frekvenční oblasti je Fourierova transformace. Ta umožňuje převod obrazových dat a video dat z prostorové domény do domény frekvenční, v níž lze vhodně popsat nejen strukturu obrazu, ale také degradační jevy, mezi které patří i rozmazání pohybem (motion blur). Frekvenční reprezentace je proto vhodným základem pro modelování rozmazání, návrh dekonvolučních metod i experimentální hodnocení jejich účinnosti.
+
+Tato práce se zabývá využitím diskrétní Fourierovy transformace při analýze rozmazání způsobeného pohybem kamery a při návrhu algoritmu pro částečnou obnovu kvality videozáznamu. Pozornost je zaměřena zejména na fotbalové video, které představuje prakticky zajímavý a současně poměrně náročný typ dat. Taková videa obsahují kombinaci globálního pohybu kamery, lokálních pohybů hráčů, změn perspektivy i nepravidelného výskytu rozmazání.
+
+Práce propojuje teoretický základ z oblasti digitálního zpracování signálů a obrazu s praktickou implementací vybraných metod v prostředí MATLAB. Důraz je kladen jak na samotné zpracování videa, tak na experimentální ověření navrženého postupu a vyhodnocení jeho přínosů i omezení.
+
+\subsection{Motivace práce}
+
+Motivací této práce je snaha lépe porozumět možnostem využití Fourierovy transformace při zpracování obrazových dat a video dat, zejména v úlohách spojených s degradací obrazu způsobenou pohybem. Fourierova transformace patří mezi základní nástroje digitálního zpracování signálů, avšak její praktické využití při analýze reálných videozáznamů představuje zajímavou a zároveň náročnou oblast, která spojuje teorii s experimentální implementací.
+
+Dalším motivem je skutečnost, že rozmazání pohybem je běžným problémem v reálných videích, zejména při záznamu dynamických scén. Ve sportovních videích, například při záznamu fotbalových utkání, dochází k častému panningu kamery, rychlým změnám směru pohybu i výskytu lokálních pohybů hráčů a míče. Tyto jevy významně ovlivňují ostrost jednotlivých snímků a zhoršují jak vizuální kvalitu videa, tak možnosti jeho další automatické analýzy.
+
+Praktická motivace této práce spočívá také v návrhu postupu, který by byl schopen rozpoznat úseky videa s výrazným rozmazáním, odhadnout dominantní směr pohybu a následně aplikovat vhodnou metodu obnovy obrazu pouze tam, kde je to skutečně účelné. Takový přístup je zajímavý nejen z hlediska kvality výsledku, ale i z hlediska výpočetní efektivity.
+
+Práce je současně motivována snahou propojit teoretické poznatky z oblasti diskrétní Fourierovy transformace, modelování degradace obrazu a dekonvoluce s konkrétní implementací v technickém prostředí. Důležitou roli zde hraje i experimentální ověření, které umožňuje posoudit, do jaké míry lze teoretické principy úspěšně aplikovat na reálná video data.
+
+\subsection{Cíle práce}
+
+Hlavním cílem této práce je analyzovat možnosti využití diskrétní Fourierovy transformace při zpracování videa se zaměřením na rozmazání způsobené pohybem kamery a navrhnout postup pro jeho detekci a částečnou kompenzaci.
+
+Dílčím cílem práce je nejprve shrnout teoretický základ potřebný k pochopení dané problematiky, zejména principy digitalizace obrazu a videa, vlastnosti Fourierovy transformace, modelování rozmazání pohybem pomocí bodové rozptylové funkce a principy dekonvoluce ve frekvenční oblasti.
+
+Dalším cílem je navrhnout a implementovat algoritmus, který bude schopen identifikovat rozmazané snímky ve videu, analyzovat směrovost rozmazání, odhadnout globální pohyb kamery a na základě získaných parametrů vytvořit model rozmazání ve formě PSF. Na tento model navazuje aplikace Wienerovy dekonvoluce pro obnovu vybraných snímků nebo segmentů videa.
+
+Součástí práce je rovněž experimentální ověření navrženého postupu na reálných video datech, jeho vyhodnocení pomocí vhodných metrik a diskuze dosažených výsledků. Cílem je posoudit nejen účinnost metody, ale také její omezení a možnosti dalšího rozšíření.
+
+\subsection{Struktura práce}
+
+Práce je rozdělena do několika tematicky navazujících kapitol. V úvodní části je vymezena motivace práce, její cíle a základní kontext řešené problematiky.
+
+Následující kapitola je věnována teoretickému základu. Jsou v ní shrnuty základní pojmy z oblasti digitálního obrazu a videa, spojitých a diskrétních signálů, vzorkování a kvantizace. Dále jsou popsány principy Fourierovy transformace, její diskrétní varianty a význam při zpracování obrazových dat. Samostatná část je věnována modelování rozmazání pohybem, bodové rozptylové funkci, dekonvoluci, Wienerově filtraci a problematice šumu a regularizace.
+
+Další kapitola se zaměřuje na návrh řešení. Je zde popsáno navržené schéma zpracování videa, způsob detekce rozmazaných snímků, odhad pohybu kamery, modelování rozmazání pomocí PSF a základní princip aplikace dekonvoluce. Součástí této kapitoly jsou také specifika vyplývající z použití fotbalového videa jako testovacího scénáře.
+
+Na návrhovou část navazuje kapitola implementace a experimentů. Ta popisuje praktickou realizaci algoritmu v prostředí MATLAB, jednotlivé kroky zpracování a optimalizaci výpočtu. Dále obsahuje experimentální ověření navrženého přístupu, vyhodnocení detekce rozmazání, odhadu pohybu i výsledků debluru a diskusi vlivu vybraných parametrů.
+
+Závěrečná kapitola shrnuje dosažené výsledky, hodnotí splnění stanovených cílů a uvádí možné směry dalšího rozšíření navrženého řešení.
+
+\section{Teoretický základ}
+
+\subsection{Digitální obraz a video jako signál}
+% 8--10 stran
+Digitální obraz a digitální video lze z hlediska zpracování signálů chápat jako speciální případy vícerozměrných diskrétních signálů. Jejich hodnota v jednotlivých bodech reprezentuje informaci o intenzitě světla nebo barevném složení scény zachycené obrazovým snímačem. Tato reprezentace umožňuje aplikovat jednotný matematický aparát signálové teorie, včetně transformací do frekvenční oblasti, filtrování a dalších analytických nástrojů.
+
+Cílem této kapitoly je zavést základní pojmy potřebné pro další práci — zejména rozdíl mezi spojitými a diskrétními signály, princip digitalizace obrazu a videa a interpretaci obrazu jako dvourozměrného a videa jako trojrozměrného signálu. Tyto koncepty tvoří teoretický základ pro pozdější analýzu Fourierovy transformace a její aplikaci na zpracování obrazových dat a video dat.
+
+\subsubsection{Spojité a diskrétní signály}
+% 20--25 řádků
+Signál lze chápat jako matematickou reprezentaci fyzikální veličiny, která se mění podle času, prostoru nebo jiných nezávislých proměnných~\cite{cernocky2021signals}. Signálem tak můžeme vyjádřit například intenzitu světla dopadajícího na snímač kamery, akustický tlak zvukové vlny, elektrické napětí v obvodu a spoustu dalších veličin. Formálně se dá signál definovat jako funkce $f(x)$, kde proměnná $x$ reprezentuje čas, prostor nebo jinou proměnnou. Signály rozlišujeme na spojité a diskrétní, a to zejména podle typu proměnných a hodnot signálu. 
+
+Spojitý signál je definován pro všechny hodnoty nezávislé proměnné a představuje přirozený model fyzikální reality — světlo, zvuk i pohyb se v realitě mění spojitě. Typicky je zapisován jako funkce v čase $f (t)$.
+
+\begin{figure}[htb!]
+\centering
+\includegraphics[width=0.8\textwidth]{img/signal_sampling.png}
+\caption{Spojitý signál na prvním grafu a jeho diskrétní vzorkování pomocí 15 vzorků na druhém grafu a se 100 vzorky na posledním grafu.}
+\label{fig:sampling}
+\end{figure}
+
+Diskrétní signál je naproti tomu definován pouze v jednotlivých bodech dané nezávislé proměnné, obvykle v nějakých pravidelných intervalech. Diskrétní signál vzniká vzorkováním spojitého signálu, tedy procesem, při kterém se ze spojité funkce vybírají její hodnoty v pravidelných časových nebo prostorových intervalech. Typicky je zapisován jako posloupnost hodnot $f [n]$, kde $n \in \mathbb{Z}$ je index vzorku. Čím více vzorků v určitém intervalu vybereme, tím lépe signál imituje daný spojitý signál, což skvěle ilustruje obrázek \ref{fig:sampling}.
+
+Vzorkování musí splňovat určité podmínky, aby nedošlo ke ztrátě informace, například Nyquistovu podmínku \ref{sec:nyquist}. Pokud tato podmínka není splněna, dochází k jevu zvanému aliasing, při němž se vysoké frekvence projeví jako nízké, a tím vzniká zkreslení.
+
+Rozlišení mezi spojitými a diskrétními signály je zásadní pro aplikaci Fourierovy transformace. Vzhledem k tomu, že digitální videa představují diskrétní signály vzniklé vzorkováním spojité reality~\cite[Kapitola 2.4]{gonzalez2018digital}, je pro jejich frekvenční analýzu nezbytné použít diskrétní Fourierovu transformaci (DFT). Tato práce se proto zaměřuje na metody zpracování v diskrétní frekvenční oblasti, konkrétně na DFT a její výpočetně efektivní implementaci – rychlou Fourierovu transformaci (FFT) a na jejich aplikaci pro analýzu digitálních obrazových dat~\cite[Kapitola 4]{gonzalez2018digital}.
+
+\subsubsection{Vzorkování a kvantizace}
+Vzorkování a kvantizace jsou základní kroky při převodu spojitého signálu na digitální formu, tedy při digitalizaci obrazu a videa. Spojitý signál obsahuje informace pro všechny hodnoty nezávislé proměnné – v čase u audio signálů nebo v prostoru u obrazových dat. Abychom mohli tento signál zpracovávat počítačem, je potřeba jej reprezentovat diskrétně, tj. vybírat jeho hodnoty v pravidelných intervalech (vzorkování) a následně tyto hodnoty převést na konečnou sadu možných úrovní (kvantizace).
+
+\textbf{Vzorkování} znamená, že ze spojitého signálu $f(t)$ vybíráme hodnoty v určitých časových nebo prostorových bodech. Ve zpracování obrazu se jedná o body na mřížce pixelů. Velikost intervalu mezi vzorky určuje vzorkovací frekvence $f_s$, která musí být dostatečně vysoká, aby nedošlo k aliasingu~\cite{ReichlVzorkovani2026}.\label{sec:nyquist} Podle Nyquistova teorému musí být vzorkovací frekvence alespoň dvojnásobkem nejvyšší frekvence obsažené ve spojitém signálu. Pokud tato podmínka není splněna, dochází k jevu zvanému aliasing, kdy vysoké frekvence „sestupují“ do nižších a vytvářejí nesprávné vzory v digitálním obraze~\cite{MathWorksNyquist}.
+
+\begin{figure}[htb!]
+\centering
+\includegraphics[width=0.98\textwidth]{img/sampling_quantization_colored.png}
+\caption{Ilustrace vzorkování spojitého signálu do diskrétních bodů a následné kvantizace hodnot do konečné sady úrovní.}
+\label{fig:sampling_quantization}
+\end{figure}
+
+\textbf{Kvantizace} je proces přiřazení diskrétních hodnot amplitudě signálu. Spojitý signál může nabývat libovolné hodnoty v daném rozsahu, zatímco digitální reprezentace dovoluje pouze konečný počet úrovní – například 256 úrovní pro 8bitový obraz. Kvantizační krok $\Delta$ určuje rozdíl mezi sousedními úrovněmi a přímo ovlivňuje přesnost digitalizace. Menší kvantizační krok znamená vyšší kvalitu a nižší chybu, ale zároveň větší nároky na datový objem. V opačném případě vznikají kvantizační artefakty, které se projevují jako pásmování (banding) nebo ztráta detailů v obraze~\cite{Reichl2026}.
+
+Vzorkování a kvantizace spolu úzce souvisejí. Přesné vzorkování bez dostatečné kvantizace může vést k tomu, že digitální signál nebude dostatečně přesný. Naopak vysoká kvantizace bez dostatečného vzorkování neodstraní aliasingové chyby. Optimalizace obou procesů je zásadní pro kvalitní digitalizaci obrazu a videa.
+
+Pro ilustraci rozdílu mezi spojitým signálem a jeho digitální reprezentací lze využít jednoduchý graf, kde je spojitá křivka vzorkována do diskrétních bodů a tyto body jsou následně zaokrouhleny na dostupné kvantizační úrovně. Tento přístup se běžně používá při simulaci digitalizace v MATLABu, Pythonu nebo jiných prostředích pro numerické výpočty.
+
+K pochopení vlivu vzorkování a kvantizace je také důležité zmínit, že oba procesy mají přímý dopad na následné zpracování obrazu, například při filtraci, kompresi nebo analýze frekvenční domény. Nesprávné vzorkování či kvantizace mohou vést k degradaci kvality a vzniku vizuálních artefaktů, což je kritické například v aplikacích, kde se požaduje vysoká přesnost, jako je medicínská zobrazovací technika nebo videoanalýza pohybu.
+
+
+\subsubsection{Obraz jako dvourozměrný signál}
+% 20--25 řádků
+Digitální obraz lze chápat jako diskrétní dvourozměrný signál $f [m,n]$, kde indexy $m$ a $n$ odpovídají souřadnicím pixelů v obraze a hodnota signálu v daném bodě reprezentuje jas nebo barvu pixelu. Tuto reprezentaci ilustruje následující matice 4×4:
+
+\[
+f[m,n] =
+\begin{bmatrix}
+0 & 1 & 0 & 1 \\
+1 & 0 & 1 & 0 \\
+0 & 1 & 0 & 1 \\
+1 & 0 & 1 & 0
+\end{bmatrix}
+\]
+
+Každý prvek matice odpovídá jedné hodnotě daného pixelu (např. intenzitě jasu).  
+
+Taková reprezentace umožňuje pohlížet na obraz jako na matematický objekt, se kterým lze provádět algebraické a analytické operace, například sčítání, násobení konstantou, filtrování nebo transformace. Obraz je tedy možné zpracovávat podobně jako časové signály, pouze s tím rozdílem, že nezávislou proměnnou není čas, ale dvojice prostorových souřadnic~\cite{Petyovsky}.
+
+Důležitým aspektem této reprezentace je fakt, že digitální obraz vzniká vzorkováním spojité prostorové scény a následnou kvantizací jasových hodnot. To znamená, že obraz je nejen diskrétní v prostoru, ale také v hodnotách, které může nabývat. Tyto vlastnosti mají přímý vliv na kvalitu obrazu a na vznik artefaktů, jako jsou aliasing, šum nebo kvantizační zkreslení.
+
+Obrázek \ref{fig:prevodobrazu} ilustruje proces převodu spojité obrazové scény do diskrétní matematické reprezentace. Scéna je nejprve vzorkována v prostoru do mřížky pixelů a následně kvantizována do konečného počtu jasových nebo barevných úrovní. Výsledkem je diskrétní dvourozměrný signál $f[m,n]$, který lze interpretovat jako matici hodnot.
+
+\begin{figure}[htb!]
+\centering
+\includegraphics[width=0.9\textwidth]{img/prevodobrazu.png}
+\caption{Převod obrazové scény na diskrétní dvourozměrný signál.}
+\label{fig:prevodobrazu}
+\end{figure}
+
+Pohled na obraz jako na dvourozměrný signál je klíčový pro použití frekvenčních metod, zejména dvourozměrné Fourierovy transformace, která umožňuje analyzovat prostorové frekvence v obraze a studovat přítomnost hran, textur a opakujících se struktur.
+
+\subsubsection{Video jako prostorově–časový signál}
+% 20--25 řádků
+
+Digitální video lze chápat jako diskrétní trojrozměrný signál $f[m,n,k]$, kde indexy $m$ a $n$ odpovídají prostorovým souřadnicím pixelu v obraze a třetí index $k$ reprezentuje časový okamžik, tedy číslo snímku ve video sekvenci. Video je tedy možné interpretovat jako posloupnost dvourozměrných obrazů (snímků), přičemž každý snímek je reprezentován vlastní maticí hodnot $f[m,n]$.
+
+Formálně lze video zapsat jako množinu snímků
+\[
+f[m,n,1], \quad f[m,n,2], \quad f[m,n,3], \dots
+\]
+kde jednotlivé snímky odpovídají diskrétním časovým okamžikům. Tato reprezentace umožňuje chápat video jako trojrozměrný datový objekt, ve kterém dvě dimenze odpovídají prostoru a třetí dimenze odpovídá času.
+
+Takový pohled je velmi užitečný zejména při analýze pohybu, časových změn a dynamických jevů ve scéně. Změny mezi po sobě jdoucími snímky nesou informaci o pohybu objektů, jejich deformaci nebo změnách osvětlení. Tyto časové vztahy lze analyzovat například pomocí metod založených na časové korelaci, optickém toku nebo frekvenční analýze v časové oblasti.
+
+Prostorově–časová reprezentace videa také umožňuje aplikovat trojrozměrné filtry nebo trojrozměrnou Fourierovu transformaci, která umožňuje současně analyzovat prostorové i časové frekvence. Díky tomu je možné oddělovat pomalé a rychlé změny ve scéně, potlačovat šum nebo zvýrazňovat pohybující se objekty. Tento formální popis je proto klíčový pro moderní metody zpracování videa v oblasti počítačového vidění a multimediální analýzy.
+
+\subsubsection{Časová a prostorová korelace}
+% 15–20 řádků
+
+Korelace je matematický nástroj pro měření podobnosti mezi dvěma signály. Ve zpracování obrazu a videa rozlišujeme především prostorovou a časovou korelaci. Prostorová korelace se týká vztahu mezi hodnotami pixelů v jednotlivém snímku – určuje, do jaké míry jsou intenzity sousedních pixelů navzájem závislé. Tato vlastnost je základem mnoha algoritmů, například pro detekci hran, vyhlazování obrazu nebo kompresi dat, kdy je možné využít redundance mezi sousedními pixely~\cite{Tebich2018}.
+
+Naopak časová korelace popisuje závislost mezi hodnotami pixelů ve stejných prostorových souřadnicích napříč po sobě jdoucími snímky videa. Vysoce korelované oblasti znamenají, že scéna se v čase mění jen mírně, což umožňuje například efektivní predikci pohybu ve video kodecích. Nízká časová korelace indikuje rychlý pohyb nebo změnu scény a může být signálem pro algoritmy detekce pohybu či sledování objektů.
+
+\begin{figure}[htb!]
+    \centering
+    % První obrázek
+    \begin{subfigure}[b]{0.25\textwidth} % šířka 45 % stránky
+        \centering
+        \includegraphics[width=\textwidth]{img/frame1.png}
+        \caption{Snímek 1}
+        \label{fig:frame1}
+    \end{subfigure}
+    % Druhý obrázek
+    \begin{subfigure}[b]{0.25\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/frame2.png}
+        \caption{Snímek 2}
+        \label{fig:frame2}
+    \end{subfigure}
+    \begin{subfigure}[b]{0.25\textwidth}
+        \centering
+        \includegraphics[width=\textwidth]{img/korelace.png}
+        \caption{Vizualizace korelace}
+        \label{fig:korelace}
+    \end{subfigure}
+    \caption{Porovnání dvou po sobě jdoucích snímků videa (a, b) a jejich prostorové korelace (c), která ukazuje, jak se jednotlivé oblasti obrazu vzájemně shodují.}
+    \label{fig:frames_side_by_side}
+\end{figure}
+
+Formálně lze korelaci mezi dvěma diskrétními signály $f[m,n]$ a $g[m,n]$ vyjádřit jako součet součinů jejich hodnot v příslušných bodech, normalizovaný případně jejich energií. Pro video, tedy trojrozměrný signál $f[m,n,k]$, je možné definovat časovou korelaci mezi snímky $k$ a $k+1$ jako podobný součin matic pro pevné souřadnice $(m,n)$ a následnou agregaci přes celý obraz.
+
+Prostorová a časová korelace jsou klíčové i pro aplikace Fourierovy transformace, kde umožňují analyzovat frekvenční složky obrazu a videa. V oblasti komprese dat se využívá vysoké korelace k redukci redundance, čímž se snižuje datový tok bez výrazné ztráty kvality. Stejně tak korelace usnadňuje detekci šumu, artefaktů či deformací v obraze a videu.
+
+V dalších kapitolách bude prostorová a časová korelace využita při analýze pohybu, odstraňování šumu a optimalizaci metod komprese obrazu a videa.
+
+
+\subsubsection{Základní typy degradací obrazových dat}
+% 15–20 řádků
+
+V praxi jsou digitální obrazy často ovlivněny různými druhy degradací, které mohou vzniknout jak při pořízení obrazu, tak během jeho přenosu či ukládání. Tyto degradace mají přímý vliv na kvalitu obrazu a na přesnost následného zpracování, například detekce hran, měření deformací nebo komprese dat.
+
+Mezi nejběžnější typy degradací patří:
+
+Šum – náhodné kolísání hodnot pixelů, které vzniká např. při snímání obrazovými senzory, při přenosu obrazu nebo při kvantizaci. Nejčastěji se setkáváme s gaussovským šumem, solí a pepřem nebo šumem Poissonova typu~\cite{Sajid2023Noise}.
+
+Rozmazání (blurring) – ztráta ostrosti obrazu způsobená pohybem kamery, pohybem objektu nebo nedokonalostí optické soustavy. Rozmazání lze modelovat jako konvoluci obrazu s tzv. bodovou rozptylovou funkcí (PSF)~\cite{Bankhead2022BlurPSF}.
+
+Kvantizační chyby – vznikají při převodu spojitého signálu na diskrétní hodnoty pixelů, zejména u obrazů s omezeným počtem bitů na kanál. Tento typ degradace se projevuje jako kvantizační šum.
+
+Artefakty komprese – ztráta kvality vznikající při ukládání obrazu do komprimovaných formátů (např. JPEG), které používají ztrátovou kompresi. Typické jsou blokové struktury, ztráta detailů a „halo“ efekt kolem hran.
+
+Geometrické deformace – způsobené špatným nastavením kamery, čočkami s aberací nebo perspektivními efekty, které mění skutečné proporce objektů v obraze.
+
+Znalost těchto degradací je klíčová pro návrh algoritmů pro obnovu obrazu, odstraňování šumu, korekci rozmazání nebo přesnou digitální korelaci obrazu. Ilustrování a modelování těchto efektů umožňuje lépe pochopit omezení senzorů a správně nastavit experimentální měření~\cite{WikiSkriptaVadyOptickychSoustav500895}.
+
+\subsection{Fourierova transformace}
+% 5–6 stran (~200–240 řádků)
+Fourierova transformace představuje jeden ze základních nástrojů moderní teorie
+zpracování signálů a nachází široké uplatnění v oblasti analýzy časových, prostorových
+i prostorově--časových dat. Umožňuje převést signál z původní časové nebo prostorové
+reprezentace do frekvenční oblasti, ve které lze řadu jeho vlastností popsat přehledněji
+a matematicky jednodušeji. V kontextu digitálního obrazu a videa poskytuje Fourierova
+transformace klíčový aparát pro analýzu struktury obrazu, filtrování, popis degradací
+a zejména pro modelování a potlačení rozmazání pohybem.
+
+Následující část se proto zaměřuje na vysvětlení principů Fourierovy transformace,
+jejích základních vlastností a interpretace ve frekvenční oblasti se zvláštním důrazem
+na využití při zpracování obrazových dat a video dat.
+
+\subsubsection{Motivace přechodu do frekvenční oblasti} 
+% 15–20 řádků
+Při zpracování signálů, obrazů a videa je přirozené pracovat s jejich reprezentací v časové nebo prostorové oblasti, tedy přímo s hodnotami signálu v jednotlivých bodech. Tato reprezentace je však v mnoha případech nedostatečná pro hlubší analýzu struktury signálu, zejména pokud obsahuje periodické složky, opakující se vzory nebo šum. Některé vlastnosti signálu, jako je frekvenční složení, nejsou v časové nebo prostorové doméně přímo patrné.
+
+Převod signálu do frekvenční oblasti umožňuje jeho rozklad na jednotlivé harmonické složky charakterizované frekvencí, amplitudou a fází. Taková reprezentace poskytuje hlubší vhled do vnitřní struktury signálu a umožňuje jednoznačně identifikovat dominantní frekvenční komponenty, potlačit nežádoucí rušivé složky nebo naopak zvýraznit významné struktury. Významnou výhodou frekvenční oblasti je rovněž skutečnost, že řada operací, které jsou v časové nebo prostorové doméně výpočetně náročné, lze ve frekvenční reprezentaci realizovat výrazně jednodušeji a efektivněji~\cite{Strachota2022}.
+
+V oblasti zpracování obrazu a videa má frekvenční analýza mimořádný význam. Hrany, textury a jemné detaily se projevují jako vysokofrekvenční složky, zatímco plynulé změny jasu a pozadí odpovídají nízkým frekvencím. Rozmazání obrazu, včetně rozmazání pohybem, lze ve frekvenční oblasti popsat jako potlačení určitých frekvenčních složek. Fourierova transformace tak představuje základní nástroj pro analýzu, filtrování i obnovu obrazových
+a video dat.
+
+Tento rozdíl je názorně ilustrován na obrázku~\ref{fig:time_freq}, kde je stejný signál zobrazen v časové a frekvenční oblasti. Zatímco v časové reprezentaci není struktura signálu na první pohled patrná, ve frekvenční oblasti se jasně projeví dominantní frekvenční složky i přítomnost šumu.
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/time_vs_frequency.png}
+  \caption{Porovnání reprezentace signálu v časové a frekvenční oblasti. Ve spektru jsou patrné dominantní složky odpovídající harmonickým frekvencím.}
+  \label{fig:time_freq}
+\end{figure}
+
+\subsubsection{Spojitá Fourierova transformace}
+% 40--50 řádků
+Spojitá Fourierova transformace (SFT) představuje základní matematický nástroj pro analýzu spojitých signálů v časové nebo prostorové doméně. Jejím cílem je převést signál z jeho původní reprezentace do frekvenční oblasti, kde je vyjádřen jako spojité spektrum frekvenčních složek. Tento přístup umožňuje popsat signál z hlediska jeho frekvenčního složení a poskytuje hlubší vhled do jeho struktury a vlastností~\cite{cernocky2021signals}.
+
+Přechod mezi časovou a frekvenční reprezentací signálu je schematicky znázorněn na obrázku~\ref{fig:ctft_time_freq}, kde je vlevo zobrazen průběh spojitého signálu v časové oblasti a vpravo jeho frekvenční spektrum získané pomocí spojité Fourierovy transformace.
+
+\begin{figure}[htb!]
+\centering
+\includegraphics[width=0.85\textwidth]{img/ctft_time_frequency.png}
+\caption{Ilustrace přechodu signálu z časové do frekvenční oblasti pomocí spojité Fourierovy transformace. Vlevo je zobrazen spojitý časový signál, vpravo jeho frekvenční spektrum tvořené harmonickými složkami.}
+\label{fig:ctft_time_freq}
+\end{figure}
+
+Formálně je spojitá Fourierova transformace časového signálu $f(t)$ definována integrálním vztahem
+\[
+F(\omega) = \int_{-\infty}^{\infty} f(t)\, e^{-j \omega t}\, \mathrm{d}t,
+\] kde $\omega$ představuje spojitou úhlovou frekvenci a $F(\omega)$ je komplexní funkce popisující amplitudu a fázi jednotlivých frekvenčních složek signálu. Inverzní Fourierova transformace pak umožňuje původní signál z frekvenční oblasti zpětně rekonstruovat~\cite{gonzalez2018digital}.
+
+Z fyzikálního hlediska lze Fourierovu transformaci interpretovat jako rozklad
+signálu na nekonečnou množinu harmonických funkcí různých frekvencí. Každá frekvenční složka přispívá k výslednému signálu svou amplitudou a fází, přičemž jejich superpozice vytváří původní průběh signálu v časové nebo prostorové doméně. Tento pohled je klíčový zejména při analýze periodických jevů, rezonancí a šumu~\cite{cernocky2021signals}.
+
+Princip rozkladu signálu na harmonické složky je názorně ilustrován na obrázku~\ref{fig:ctft_harmonics}, kde je původní signál rekonstruován jako superpozice jednotlivých sinusových komponent s různými frekvencemi.
+
+\begin{figure}[htb!]
+\centering
+\includegraphics[width=0.9\textwidth]{img/ctft_harmonic_decomposition.png}
+\caption{Fyzikální interpretace spojité Fourierovy transformace jako rozkladu signálu na harmonické složky. Původní signál vzniká superpozicí jednotlivých sinusových komponent s různými frekvencemi, amplitudami a fázemi.}
+\label{fig:ctft_harmonics}
+\end{figure}
+
+Ačkoliv je spojitá Fourierova transformace primárně určena pro ideální spojité signály s nekonečným rozsahem, představuje důležitý teoretický základ i pro zpracování digitálních obrazů a videa. Ty jsou sice ve své podstatě diskrétní, avšak jejich digitální reprezentace vzniká vzorkováním spojité reality. Studium spojité Fourierovy transformace proto umožňuje lépe pochopit vztah mezi spojitým modelem signálu a jeho diskrétními aproximacemi, které jsou dále analyzovány pomocí diskrétní Fourierovy transformace~\cite{Strachota2022}.
+
+Spojitá Fourierova transformace tak tvoří nezbytný teoretický rámec pro pochopení frekvenční analýzy signálů a slouží jako výchozí bod pro zavedení diskrétních variant transformace používaných v praktických aplikacích digitálního zpracování obrazu a videa.
+
+\subsubsection{Diskrétní Fourierova transformace (DFT)}
+% 40--50 řádků
+Diskrétní Fourierova transformace (DFT) představuje základní nástroj pro frekvenční analýzu diskrétních signálů, které vznikají vzorkováním spojité reality. Na rozdíl od spojité Fourierovy transformace pracuje DFT s konečnou posloupností vzorků a převádí diskrétní signál z časové nebo prostorové domény do diskrétní frekvenční oblasti~\cite{cernocky2021signals}.
+
+Pro diskrétní signál $x[n]$, kde $n = 0,1,\ldots,N-1$, je DFT definována vztahem
+\[
+X[k] = \sum_{n=0}^{N-1} x[n]\, e^{-j \frac{2\pi}{N}kn},
+\]
+kde $k = 0,1,\ldots,N-1$ je index frekvenční složky a $X[k]$ je komplexní hodnota reprezentující amplitudu a fázi odpovídající diskrétní frekvence. Inverzní diskrétní Fourierova transformace umožňuje původní signál z frekvenční oblasti přesně rekonstruovat~\cite{gonzalez2018digital}.
+
+DFT lze chápat jako diskrétní analogii spojité Fourierovy transformace, přičemž
+frekvenční spektrum je v tomto případě rovněž diskrétní a periodické. Každá
+frekvenční složka odpovídá určité harmonické komponentě signálu a její význam je určen velikostí komplexního koeficientu $X[k]$. Periodičnost spektra je přímým důsledkem konečné délky analyzovaného signálu a jeho diskrétní povahy~\cite{cernocky2021signals}.
+
+V oblasti digitálního zpracování obrazu a videa má DFT zásadní význam, neboť umožňuje analyzovat frekvenční vlastnosti diskrétních dvourozměrných a trojrozměrných signálů, které reprezentují obrazová a video data. Dvourozměrná DFT obrazu poskytuje informaci o prostorových frekvencích, zatímco rozšíření DFT do třetí dimenze umožňuje analyzovat i časové změny ve videosekvencích~\cite{Strachota2022}.
+
+Přímá implementace DFT má výpočetní složitost $\mathcal{O}(N^2)$, což je pro praktické aplikace často nevyhovující. Z tohoto důvodu se v reálných systémech používá rychlá Fourierova transformace (FFT), která umožňuje efektivní výpočet DFT se složitostí $\mathcal{O}(N \log N)$ a činí frekvenční analýzu digitálních obrazů a videa výpočetně realizovatelnou i pro rozsáhlá data~\cite{gonzalez2018digital}.
+
+Diskrétní charakter spektra DFT je názorně ukázán na obrázku~\ref{fig:dft_sampling}, kde je spojité spektrum aproximováno jemným vzorkováním a porovnáno s diskrétními vzorky odpovídajícími DFT koeficientům.
+
+Periodičnost a symetrie spektra DFT, která je důsledkem diskrétní a konečné délky signálu, je ilustrována na obrázku~\ref{fig:dft_periodicity} pomocí posunutého spektra.
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/dft_as_sampling.png}
+  \caption{DFT jako vzorkování frekvenčního spektra: porovnání spojitého spektra (aproximace) a diskrétních spektrálních koeficientů $|X[k]|$.}
+  \label{fig:dft_sampling}
+\end{figure}
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/dft_periodicity.png}
+  \caption{Periodičnost a symetrie spektra DFT zobrazená kolem $0$ Hz. Pro reálné signály se výrazně projevují párové složky na $\pm f$.}
+  \label{fig:dft_periodicity}
+\end{figure}
+
+\subsubsection{Rychlá Fourierova transformace (FFT)}
+% 20--25 řádků
+
+Rychlá Fourierova transformace (FFT) představuje efektivní algoritmus pro výpočet diskrétní Fourierovy transformace. Zatímco přímý výpočet DFT má výpočetní složitost $\mathcal{O}(N^2)$, FFT umožňuje snížit tuto složitost na $\mathcal{O}(N \log N)$, což má zásadní význam pro praktické zpracování rozsáhlých signálů, obrazů a video dat~\cite{gonzalez2018digital}.
+
+Význam FFT z hlediska výpočetní náročnosti ilustruje obrázek~\ref{fig:fft_complexity}, který porovnává teoretickou složitost přímého výpočtu DFT a rychlé Fourierovy transformace.
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=0.75\textwidth]{img/fft_complexity.png}
+  \caption{Porovnání výpočetní složitosti přímého výpočtu DFT a rychlé Fourierovy transformace (FFT).}
+  \label{fig:fft_complexity}
+\end{figure}
+
+Základní myšlenkou FFT je rozklad původního problému výpočtu DFT délky $N$ na několik menších DFT nižších délek, jejichž výsledky jsou následně vhodně kombinovány. Tento princip je nejčastěji realizován pomocí algoritmu Cooley–Tukey, který opakovaně dělí signál na sudé a liché vzorky a využívá periodických vlastností komplexních exponenciál~\cite{cernocky2021signals}.
+
+Princip rekurzivního rozkladu DFT na menší podproblémy, který je základem algoritmu FFT, je schematicky znázorněn na obrázku~\ref{fig:fft_decomposition}.
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=0.8\textwidth]{img/fft_decomposition.png}
+  \caption{Schematické znázornění principu rychlé Fourierovy transformace (FFT) založené na rekurzivním rozkladu DFT na sudé a liché vzorky a jejich následném dělení na menší podproblémy.}
+  \label{fig:fft_decomposition}
+\end{figure}
+
+FFT není samostatnou transformací, ale pouze efektivním způsobem výpočtu DFT, přičemž výsledné spektrum je numericky shodné s přímým výpočtem. Díky výraznému snížení výpočetní náročnosti je FFT klíčovým stavebním prvkem moderních systémů digitálního zpracování signálů a je běžně implementována v softwarových i hardwarových knihovnách.
+
+V oblasti zpracování obrazu a videa umožňuje FFT realizovat frekvenční analýzu, filtrování a dekonvoluci v reálném čase nebo na velmi rozsáhlých datech, kde by přímý výpočet DFT byl prakticky neproveditelný. FFT tvoří základní algoritmický nástroj pro aplikace, které využívají Fourierovu transformaci v praktických scénářích digitálního zpracování obrazových a video sekvencí~\cite{Strachota2022}.
+
+\subsubsection{Dvourozměrná Fourierova transformace obrazu}
+% 40--50 řádků
+Dvourozměrná Fourierova transformace (2D FT) představuje přímé rozšíření jednorozměrné Fourierovy transformace na dvourozměrné signály a je základním nástrojem frekvenční analýzy digitálních obrazů. Vzhledem k tomu, že digitální obraz lze chápat jako diskrétní dvourozměrný signál $f[m,n]$, kde indexy $m$ a $n$ odpovídají prostorovým souřadnicím pixelů, umožňuje 2D Fourierova transformace analyzovat prostorové frekvenční složky obsažené v obraze~\cite{gonzalez2018digital}.
+
+Pro diskrétní obraz o rozměrech $M \times N$ je dvourozměrná diskrétní Fourierova transformace definována vztahem
+\[
+F(u,v) = \sum_{m=0}^{M-1} \sum_{n=0}^{N-1}
+f(m,n)\, e^{-j 2\pi \left(\frac{u m}{M} + \frac{v n}{N}\right)},
+\]
+kde $F(u,v)$ představuje komplexní spektrální koeficient odpovídající prostorovým frekvencím $(u,v)$. Inverzní transformace umožňuje z frekvenční oblasti zpětně rekonstruovat původní obraz~\cite{cernocky2021signals}.
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/image_2dfft_spectrum.png}
+  \caption{Porovnání obrazu v prostorové oblasti a jeho spektra získaného pomocí
+  dvourozměrné Fourierovy transformace. Nízké prostorové frekvence jsou soustředěny
+  v centrální části spektra, zatímco vysoké frekvence odpovídající hranám a detailům
+  se nacházejí ve vzdálenějších oblastech.}
+  \label{fig:2dfft_image}
+\end{figure}
+
+Výsledkem 2D Fourierovy transformace je frekvenční spektrum obrazu, ve kterém jsou nízké prostorové frekvence soustředěny v okolí počátku spektra a odpovídají plynulým změnám jasu a homogenním oblastem obrazu. Naopak vysoké prostorové frekvence se nacházejí ve vzdálenějších částech spektra a souvisejí s hranami, texturami a jemnými detaily obrazu. Směr frekvenční složky zároveň nese informaci o orientaci struktur v původním obraze~\cite{Petyovsky}.
+
+V praxi se pro výpočet 2D Fourierovy transformace používá dvourozměrná rychlá Fourierova transformace (2D FFT), která je realizována postupným použitím jednorozměrné FFT nejprve po řádcích a následně po sloupcích obrazu. Díky této separabilitě je výpočet 2D FT výpočetně efektivní i pro obrazy s vysokým rozlišením~\cite{gonzalez2018digital}.
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/image_2dfft_orientation.png}
+  \caption{Vliv orientovaných struktur v obraze na frekvenční spektrum. Směr a periodicita
+  hran se ve spektru projevují jako výrazné směrové složky, jejichž orientace je kolmá
+  k orientaci odpovídajících struktur v prostorové oblasti.}
+  \label{fig:2dfft_orientation}
+\end{figure}
+
+Vztah mezi obrazem v prostorové oblasti a jeho frekvenční reprezentací je znázorněn na obrázku~\ref{fig:2dfft_image}, kde je patrná koncentrace nízkých prostorových frekvencí v centrální části spektra. Směrové vlastnosti hran a textur se ve spektru obrazu projevují výraznými orientovanými složkami, jak je demonstrováno na obrázku~\ref{fig:2dfft_orientation}.
+
+Dvourozměrná Fourierova transformace hraje klíčovou roli při zpracování obrazu ve frekvenční oblasti, zejména při filtrování, potlačování šumu, zvýrazňování hran a při modelování degradačních jevů, jako je rozmazání obrazu. Z tohoto důvodu tvoří nezbytný teoretický základ pro metody obnovy obrazu a dekonvoluce, které jsou dále rozpracovány v následujících kapitolách této práce~\cite{Strachota2022}.
+
+\subsubsection{Interpretace amplitudového a fázového spektra}
+% 15--20 řádků
+
+Fourierova transformace poskytuje komplexní spektrum signálu, které lze rozdělit na amplitudovou a fázovou složku. Amplitudové spektrum popisuje, jak silně jsou v signálu zastoupeny jednotlivé frekvenční složky, zatímco fázové spektrum určuje jejich vzájemné časové nebo prostorové uspořádání. Obě tyto složky jsou nezbytné pro úplný popis signálu.
+
+V oblasti zpracování obrazu nese amplitudové spektrum informaci především o přítomnosti hran, textur a periodických struktur. Nízké frekvence odpovídají plynulým změnám jasu, zatímco vysoké frekvence reprezentují jemné detaily a ostré přechody. Fázové spektrum naproti tomu určuje polohu těchto struktur v obraze a je klíčové pro zachování jeho geometrického uspořádání.
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=\textwidth]{img/amplitude_vs_phase.png}
+  \caption{Ilustrace významu amplitudového a fázového spektra. Zatímco rekonstrukce
+  obrazu pouze z amplitudového spektra neobsahuje prostorovou strukturu, rekonstrukce
+  pouze z fázového spektra zachovává hlavní tvarové a geometrické rysy obrazu.}
+  \label{fig:amplitude_phase}
+\end{figure}
+
+Význam fáze lze ilustrovat tím, že při zachování pouze amplitudového spektra a potlačení fázové informace nelze obraz správně rekonstruovat. Naopak rekonstrukce obrazu pouze z fázového spektra, při jednotkové amplitudě, často zachovává hlavní strukturální rysy obrazu. Tato skutečnost ukazuje, že fáze hraje zásadní roli při vnímání tvarů a objektů v obraze.
+
+\subsubsection{Spektrum přirozených obrazů}
+% 15–20 řádků
+Spektrální vlastnosti přirozených obrazů vykazují charakteristické rysy, které se výrazně liší od spekter syntetických nebo náhodných signálů. Přirozené scény obsahují převážně hladké oblasti s pomalými změnami jasu, zatímco ostré hrany a jemné detaily se vyskytují méně často. Tato skutečnost se ve frekvenční oblasti projevuje vysokou koncentrací energie v nízkých frekvencích a postupným poklesem amplitudy směrem k vyšším frekvencím.
+
+\begin{figure}[htb!]
+  \centering
+  \includegraphics[width=0.9\textwidth]{img/frame1_spectrum.png}
+  \caption{Ukázka přirozeného obrazu a jeho log-amplitudového spektra získaného
+  pomocí dvourozměrné Fourierovy transformace. Energie je dominantně soustředěna
+  v nízkých prostorových frekvencích (střed spektra), zatímco hrany a detaily
+  odpovídají vyšším frekvencím (vzdálenější oblasti spektra).}
+  \label{fig:frame1_spectrum}
+\end{figure}
+
+Empiricky bylo opakovaně pozorováno, že amplitudové spektrum přirozených obrazů přibližně sleduje mocninový zákon ve tvaru $1/f^\alpha$, kde $f$ označuje prostorovou frekvenci a exponent $\alpha$ se typicky pohybuje v rozmezí přibližně 1 až 2. Nízké prostorové frekvence odpovídají globálním strukturám obrazu a pozadí, zatímco vyšší frekvence reprezentují hrany, textury a jemné detaily.
+
+Tento typ spektrálního chování má zásadní význam pro návrh algoritmů zpracování obrazu. Umožňuje efektivní kompresi obrazových dat, návrh frekvenčních filtrů a rovněž vysvětluje citlivost lidského vizuálního systému na určité typy degradací. Při analýze rozmazání nebo šumu ve frekvenční oblasti lze právě znalost typického spektra přirozených obrazů využít k odlišení skutečné obrazové informace od nežádoucích artefaktů.
+
+\subsection{Rozmazání pohybem a dekonvoluce}
+Rozmazání pohybem patří mezi nejvýznamnější degradační jevy ovlivňující kvalitu digitálních obrazů a videozáznamů. Vzniká v důsledku relativního pohybu mezi snímanou scénou a kamerou během doby expozice a vede k potlačení vysokofrekvenčních složek obrazu, zejména hran a jemných detailů. Tento typ degradace je zvláště výrazný ve sportovních přenosech a videosekvencích snímaných pohyblivou kamerou.
+
+Cílem této podkapitoly je představit teoretický model rozmazání pohybem, jeho matematickou formulaci pomocí konvolučního modelu a možnosti obnovy obrazu prostřednictvím dekonvolučních metod ve frekvenční oblasti. Pozornost je věnována jak ideálním případům známého rozmazání, tak i praktickým omezením spojeným se šumem, nestabilitou řešení a nutností regularizace.
+
+\subsubsection{Model rozmazání pohybem (motion blur)}
+% 20--25 řádků
+Rozmazání pohybem (motion blur) představuje jeden z nejčastějších typů degradace obrazových dat a video dat, která vzniká v důsledku relativního pohybu mezi snímanou scénou a obrazovým snímačem během doby expozice. Tento pohyb může být způsoben buď samotným pohybem objektů ve scéně, nebo pohybem kamery, například při sledování děje pomocí otáčení kamery (tzv. panning). Výsledkem je prostorové rozmazání obrazu ve směru pohybu, které se projevuje ztrátou ostrosti a potlačením jemných detailů.
+
+Z fyzikálního hlediska lze rozmazání pohybem chápat jako integraci intenzity světla dopadajícího na snímač v průběhu expoziční doby. Každý bod scény tak během expozice přispívá k výsledné hodnotě pixelu na více prostorových pozicích, což vede k jeho roztažení do charakteristického rozmazaného tvaru. Tvar a rozsah rozmazání závisí především na rychlosti pohybu, směru pohybu a délce expozičního času~\cite{Sojka2011DZO}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{img/dog_motion_blur_color.png}
+\caption{Simulace rozmazání pohybem: (a) referenční ostrý barevný obraz, (b) bodová rozptylová funkce (PSF) odpovídající lineárnímu pohybu během expozice, (c) obraz degradovaný rozmazáním pohybem vzniklým konvolucí s PSF.}
+\label{fig:motion_blur_simulation}
+\end{figure}
+
+V ideálním případě rovnoměrného přímočarého pohybu lze rozmazání pohybem modelovat jako lineární rozmazání konstantní délky a směru v celé ploše obrazu. Tento zjednodušený model je často používán v teoretických úvahách a představuje základní východisko pro analýzu rozmazání ve frekvenční oblasti. V reálných scénách však může být pohyb složitější, například nelineární, rotační nebo prostorově proměnný, což činí problém obnovy obrazu výrazně náročnějším.
+
+Formální model rozmazání pohybem je klíčový pro návrh algoritmů dekonvoluce,
+které se snaží původní nezkreslený obraz rekonstruovat. Správná volba modelu
+rozmazání má přímý vliv na kvalitu výsledné obnovy a stabilitu použitých metod~\cite{Navarro2011MotionBlur}.
+
+\subsubsection{Konvoluční model degradace obrazu}
+Degradace obrazových dat je v teorii digitálního zpracování obrazu velmi často modelována pomocí konvolučního vztahu mezi původním (ideálním) obrazem a funkcí popisující degradační proces. Tento přístup vychází z předpokladu, že degradační jev působí na celý obraz lineárně a prostorově invariantně, což umožňuje jeho matematický popis pomocí konvoluce.
+
+Obecný konvoluční model degradace obrazu lze zapsat ve tvaru
+\[
+g(x,y) = f(x,y) * h(x,y) + n(x,y),
+\]
+kde $f(x,y)$ představuje původní nezkreslený obraz, $h(x,y)$ je bodová rozptylová funkce (PSF) popisující degradační proces, $n(x,y)$ je aditivní šum a $g(x,y)$ označuje výsledný degradovaný obraz. Symbol $*$ značí dvourozměrnou konvoluci.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.95\textwidth]{img/convolution_model.png}
+\caption{Obrázek znázorňuje konvoluční model degradace obrazu, ve kterém je původní obraz $f(x,y)$ konvoluován s bodovou rozptylovou funkcí $h(x,y)$ reprezentující rozmazání pohybem. Výsledkem je degradovaný obraz $g(x,y)$, který vykazuje ztrátu ostrosti odpovídající tvaru a směru PSF.}
+\label{fig:convolution_model}
+\end{figure}
+
+Bodová rozptylová funkce vyjadřuje odezvu zobrazovací soustavy na ideální bodový zdroj a její tvar je přímo určen fyzikální povahou degradace. V případě rozmazání pohybem má PSF charakter lineárního útvaru odpovídajícího trajektorii pohybu během expoziční doby, zatímco například rozostření způsobené optickými vadami vede k odlišným tvarům PSF.
+
+Konvoluční model degradace obrazu tvoří základní teoretický rámec pro úlohy obnovy obrazu a dekonvoluce. Znalost nebo odhad PSF je klíčovým předpokladem pro úspěšnou rekonstrukci původního obrazu a zásadně ovlivňuje kvalitu i stabilitu použitých restauračních algoritmů~\cite{Sojka2011DZO}.
+
+\subsubsection{Bodová rozptylová funkce (PSF) a její vlastnosti}
+Bodová rozptylová funkce (Point Spread Function, PSF) představuje klíčový pojem v oblasti modelování degradace obrazu a zobrazovacích soustav. Popisuje odezvu zobrazovacího systému na ideální bodový zdroj světla, tedy způsob, jakým je bod ve scéně zobrazen ve výsledném snímku. V ideálním případě by byl bod reprezentován jediným pixelem, avšak v reálných zobrazovacích systémech dochází vlivem optických nedokonalostí, difrakce, pohybu nebo šumu k jeho rozšíření do určité oblasti. Výsledný obraz bodu proto nemá ideálně bodový charakter, ale nabývá podoby charakteristicky rozmazaného útvaru \cite{gonzalez2018digital,Bankhead2022BlurPSF}.
+
+Matematicky lze PSF chápat jako impulzní odezvu lineárního a prostorově invariantního systému. Pokud je zobrazovací systém aproximován jako lineární a invariantní vůči posunu, lze degradaci libovolného obrazu popsat konvolucí původního obrazu s PSF. Znalost PSF je proto zásadní pro úlohy rekonstrukce obrazu a dekonvoluce, protože umožňuje odhadnout, jakým způsobem byl obraz degradován \cite{gonzalez2018digital}.
+
+Tvar PSF závisí na fyzikální povaze degradačního procesu. Například rozostření způsobené defokusem vede k přibližně kruhové PSF, zatímco atmosférické turbulence mohou vytvářet nepravidelné a náhodné rozptylové funkce. V případě rozmazání pohybem má PSF charakter lineárního útvaru orientovaného ve směru pohybu, jehož  délka odpovídá velikosti posunu během expoziční doby \cite{Navarro2011MotionBlur}.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=0.65\textwidth]{img/Convolution_wiki.png}
+\caption{Ilustrace konvoluce a vzniku degradovaného obrazu pomocí bodové
+rozptylové funkce. Zdroj: \cite{ConvolutionWiki}.}
+\label{fig:convolution_wiki}
+\end{figure}
+
+PSF je typicky normalizována tak, aby součet jejích hodnot byl roven jedné. Tato vlastnost zajišťuje zachování celkové energie (jasu) obrazu při konvoluci. Důležitými parametry PSF jsou zejména její šířka, orientace a symetrie, které přímo ovlivňují ztrátu ostrosti a přenos detailů v obraze \cite{Bankhead2022BlurPSF}.
+
+Pochopení vlastností PSF je zásadní pro návrh algoritmů obnovy obrazu, neboť kvalita výsledné rekonstrukce je silně závislá na přesnosti jejího odhadu. V praxi proto tvoří odhad PSF jednu z nejdůležitějších částí problematiky tzv. \emph{blind deconvolution}, kdy není degradační funkce předem známa a musí být určena přímo z degradovaného obrazu \cite{gonzalez2018digital}.
+
+\subsubsection{Inverzní filtrace}
+Inverzní filtrace představuje jeden z nejjednodušších a historicky nejstarších přístupů k obnově degradovaného obrazu \cite{gonzalez2018digital}. Jejím cílem je rekonstruovat původní obraz na základě znalosti degradační funkce, typicky bodové rozptylové funkce (PSF). Metoda vychází z konvolučního modelu degradace, ve kterém je výsledný obraz získán konvolucí původního obrazu s PSF a přidáním šumu.
+
+Vzhledem k tomu, že konvoluce v prostorové oblasti odpovídá násobení ve frekvenční oblasti \cite{gonzalez2018digital}, lze proces degradace vyjádřit ve tvaru \[ G(u,v)=F(u,v)\,H(u,v)+N(u,v), \] kde $F(u,v)$ je Fourierova transformace původního obrazu, $H(u,v)$ představuje přenosovou funkci systému (Fourierovu transformaci PSF), $N(u,v)$ je spektrum šumu a $G(u,v)$ označuje spektrum degradovaného obrazu. 
+
+Základní myšlenka inverzní filtrace spočívá v přímém odstranění vlivu degradační funkce dělením ve frekvenční oblasti \[ \hat{F}(u,v)=\frac{G(u,v)}{H(u,v)}. \] 
+Po aplikaci inverzní Fourierovy transformace je získán odhad původního obrazu v prostorové oblasti. Pokud je degradační funkce přesně známa a šum zanedbatelný, může tato metoda vést k velmi dobrým výsledkům.
+
+V praxi však inverzní filtrace naráží na zásadní problém, protože přenosová funkce $H(u,v)$ často obsahuje frekvence s velmi malou amplitudou nebo dokonce místy nulové hodnoty. Dělení malými čísly tedy vede k výraznému zesílení šumu a numerické nestabilitě výsledku \cite{gonzalez2018digital}. Rekonstruovaný obraz tak bývá silně zatížen artefakty a zrnitostí.
+
+Z tohoto důvodu se inverzní filtrace uplatňuje především v situacích s velmi nízkou hladinou šumu nebo jako teoretický referenční model pro pokročilejší metody obnovy obrazu. Přesto představuje důležitý výchozí krok k pochopení frekvenčního přístupu k dekonvoluci a tvoří základ pro sofistikovanější techniky, jako je Wienerova filtrace nebo regularizované metody obnovy obrazu.
+
+\subsubsection{Wienerova filtrace}
+Wienerova filtrace představuje jeden z nejvýznamnějších a nejčastěji používaných přístupů k obnově degradovaných obrazů \cite{gonzalez2018digital}. Na rozdíl od inverzní filtrace, která se snaží odstranit vliv degradační funkce přímým dělením ve frekvenční oblasti, Wienerova filtrace zohledňuje přítomnost šumu a snaží se minimalizovat střední kvadratickou chybu mezi původním a rekonstruovaným obrazem \cite{gonzalez2018digital}.
+
+Vychází se opět z frekvenčního modelu degradace
+\[
+G(u,v) = F(u,v)\,H(u,v) + N(u,v),
+\]
+kde $F(u,v)$ označuje spektrum původního obrazu, $H(u,v)$ přenosovou funkci systému a $N(u,v)$ spektrum šumu. Cílem Wienerovy filtrace je nalézt takový filtr $W(u,v)$, který poskytne co nejlepší odhad původního obrazu ve smyslu minimalizace střední kvadratické chyby.
+
+Výsledný Wienerův filtr má tvar \cite{gonzalez2018digital}
+\[
+\hat{F}(u,v) = \frac{H^*(u,v)}{|H(u,v)|^2 + \frac{S_N(u,v)}{S_F(u,v)}}\,G(u,v),
+\]
+kde $H^*(u,v)$ je komplexně sdružená hodnota přenosové funkce, $S_F(u,v)$ představuje výkonové spektrum původního obrazu a $S_N(u,v)$ výkonové spektrum šumu.
+
+Hlavní výhodou Wienerovy filtrace je její schopnost potlačit zesilování šumu v oblastech, kde má přenosová funkce malé hodnoty. Zatímco inverzní filtrace vede v těchto frekvencích k nestabilnímu výsledku, Wienerův filtr zde automaticky snižuje zesílení a preferuje stabilnější řešení.
+
+V praxi bývá poměr $\frac{S_N(u,v)}{S_F(u,v)}$ často nahrazován konstantou $K$, která reprezentuje odhad poměru výkonu šumu a signálu. Wienerův filtr pak získá zjednodušený tvar
+\[
+\hat{F}(u,v) = \frac{H^*(u,v)}{|H(u,v)|^2 + K}\,G(u,v).
+\]
+
+Wienerova filtrace představuje kompromis mezi odstraněním rozmazání a potlačením šumu a patří mezi základní metody lineární obnovy obrazu ve frekvenční oblasti. Díky své stabilitě a relativní jednoduchosti je široce využívána v praktických aplikacích zpracování obrazových dat a video dat.
+
+\subsubsection{Problémy dekonvoluce: šum, nestabilita a regularizace}
+Dekonvoluce představuje inverzní úlohu, jejímž cílem je rekonstruovat původní obraz z degradovaného pozorování. V praxi se však jedná o úlohu špatně podmíněnou (ill-posed) \cite{gonzalez2018digital}, protože malé změny ve vstupních datech mohou vést k velkým změnám ve výsledném řešení. Hlavním zdrojem těchto problémů je přítomnost šumu a omezená přenosová charakteristika zobrazovací soustavy.
+
+Ve frekvenční oblasti dochází při degradaci obrazu k potlačení určitých frekvenčních složek. Přenosová funkce systému $H(u,v)$ často obsahuje frekvence s velmi malou amplitudou nebo nulové hodnoty. Pokus o jejich obnovu vede k dělení malými čísly a tím k výraznému zesílení šumu \cite{gonzalez2018digital}. Tento jev způsobuje nestabilitu rekonstrukce a vznik výrazných artefaktů.
+
+Dalším problémem je skutečnost, že bodová rozptylová funkce není v praxi známa přesně. Nepřesný odhad PSF vede k systematickým chybám v rekonstrukci a může způsobit vznik nežádoucích struktur nebo tzv. ringing artefaktů v okolí hran \cite{Navarro2011MotionBlur}.
+
+Z těchto důvodů se při řešení dekonvolučních úloh zavádí regularizace \cite{gonzalez2018digital}. Regularizační metody přidávají do úlohy dodatečné informace nebo omezení, která stabilizují řešení a potlačují zesílení šumu. Obecně lze regularizovanou úlohu formulovat jako minimalizaci funkcionálu
+\[
+\hat{f} = \arg\min_f \left\{ \|g - Hf\|^2 + \lambda R(f) \right\},
+\]
+kde první člen vyjadřuje shodu s pozorovanými daty, $R(f)$ je regularizační člen a $\lambda$ regulační parametr určující kompromis mezi věrností datům a hladkostí řešení.
+
+Mezi nejčastěji používané regularizační techniky patří Tikhonovova regularizace, metody založené na omezení gradientu nebo total variation regularizace. Tyto přístupy umožňují dosáhnout stabilnějších a vizuálně kvalitnějších výsledků i v přítomnosti šumu \cite{gonzalez2018digital}.
+
+Problematika regularizace představuje klíčovou součást moderních metod obnovy obrazu a tvoří základ pokročilých algoritmů dekonvoluce používaných v současném digitálním zpracování obrazových dat a video dat.
+
+\subsection{Vzorkovací artefakty a šum}
+Vzorkovací artefakty a šum patří mezi nejčastější zdroje zhoršení kvality digitálního obrazu a videa. Zatímco aliasing vzniká už při samotné digitalizaci v důsledku nedostatečného vzorkování, šum se do dat typicky přidává při snímání, přenosu nebo následném zpracování. Oba jevy mohou vytvářet falešné struktury, potlačovat jemné detaily a zhoršovat výsledky dalších algoritmů, například detekce hran, komprese nebo obnovy obrazu. Tato podsekce proto nejprve vysvětluje projevy aliasingu v obraze a videu, následně shrnuje běžné typy šumu, jejich chování ve frekvenční oblasti a základní možnosti potlačení pomocí filtrů.
+
+\subsubsection{Aliasing a jeho projevy v obraze a videu}
+% 15–20 řádků
+Aliasing je vzorkovací artefakt, který vzniká v situaci, kdy je spojitý signál vzorkován příliš řídce vzhledem k nejvyšším frekvencím, které obsahuje. Pokud není splněna Nyquistova podmínka (vzorkovací frekvence musí být alespoň dvojnásobkem nejvyšší frekvence signálu), vysokofrekvenční složky se po vzorkování projeví jako složky s nižší frekvencí a v digitální reprezentaci vznikají falešné struktury \cite{MathWorksNyquist,cernocky2021signals}. V obraze se aliasing typicky projevuje „zubatěním“ šikmých hran (jaggies) nebo rušivými interferenčními vzory, zejména u jemných periodických textur, jako jsou mřížky či textilie (moiré). Tyto artefakty jsou problematické, protože neodpovídají reálnému obsahu scény a mohou negativně ovlivnit následné zpracování, například detekci hran nebo odhad pohybu \cite{gonzalez2018digital}. U videa se aliasing může projevit nejen prostorově, ale i v časové oblasti: jemné struktury mohou při pohybu kamery nebo objektu „blikat“, měnit zdánlivý směr či rychlost a vytvářet dojem nepravidelných vibrací detailů. Z praktického hlediska se aliasing omezuje předfiltrací (antialiasingem) před změnou rozlišení nebo volbou vhodných snímacích parametrů, aby se minimalizoval výskyt frekvencí, které již dané vzorkování nedokáže korektně zachytit \cite{gonzalez2018digital}.
+
+\subsubsection{Typy šumu v obrazových datech}
+% 15–20 řádků
+Šum v obrazových datech představuje náhodnou složku, která se do obrazu přidává během snímání, přenosu nebo následného zpracování a typicky zhoršuje čitelnost detailů i spolehlivost dalších algoritmů. V praxi se rozlišuje několik základních typů šumu podle jeho původu a statistických vlastností. Jedním z nejčastějších modelů je aditivní Gaussovský šum, který se projevuje jako jemné zrnění rozprostřené po celé ploše obrazu a často se používá jako zjednodušený model šumu elektroniky snímače \cite{gonzalez2018digital,Sajid2023Noise}. Dalším významným typem je impulsní šum (tzv. salt-and-pepper), který se v obraze objeví jako izolované černé a bílé body a typicky souvisí s chybami při přenosu dat, vadnými pixely nebo výpadky čtení ze snímače \cite{gonzalez2018digital}. Ve fotonově omezených podmínkách (např. při nízkém osvětlení nebo ve fluorescenční mikroskopii) se často uplatňuje Poissonův šum, jehož intenzita závisí na samotné hodnotě signálu: tmavé oblasti mají relativně „horší“ poměr signál/šum než světlé \cite{Bankhead2022BlurPSF}. Specifickým případem je speckle šum, který má spíše multiplikativní charakter a objevuje se zejména u koherentních zobrazovacích metod (např. laserového snímání nebo ultrazvuku), kde vzniká interferencí odražených vln \cite{Sajid2023Noise}. Pro správný návrh filtrů a metod obnovy je důležité nejen šum detekovat, ale také zvolit vhodný model, protože různé typy šumu vyžadují odlišné postupy potlačení a mohou se kombinovat v jednom obrazu.
+
+\subsubsection{Vliv šumu ve frekvenční oblasti}
+% 15–20 řádků
+Přechod do frekvenční oblasti poskytuje užitečný pohled na to, jakým způsobem šum ovlivňuje obrazová data. V prostorové doméně se šum často jeví jako „zrnění“, zatímco ve frekvenční oblasti se obvykle projeví jako rozprostřená energie napříč širokým spektrem frekvencí. U aditivního (např. Gaussovského) šumu platí, že ve spektru degradovaného obrazu se k původnímu spektru signálu jednoduše přičte spektrum šumu, tj. $G(u,v)=F(u,v)+N(u,v)$, což může maskovat slabé spektrální složky odpovídající jemným detailům \cite{gonzalez2018digital}. Protože hrany a textury odpovídají vyšším prostorovým frekvencím, bývá v praxi časté, že šum je nejvíce patrný právě v oblasti vysokých frekvencí a jeho potlačování nízkopásmovými filtry vede současně i ke ztrátě ostrosti \cite{gonzalez2018digital,Strachota2022}. 
+
+V kontextu obnovy obrazu je frekvenční interpretace šumu zásadní zejména při dekonvoluci. Pokud je obraz rozmazán systémem s přenosovou funkcí $H(u,v)$, pak platí $G(u,v)=F(u,v)H(u,v)+N(u,v)$. Inverzní filtrace proto dělí $G(u,v)$ hodnotami $H(u,v)$ a v místech, kde je $|H(u,v)|$ malé (typicky ve vysokých frekvencích potlačených rozmazáním), dochází k výraznému zesílení šumu a ke vzniku artefaktů \cite{gonzalez2018digital}. Právě z tohoto důvodu se v praxi využívají stabilnější přístupy, například Wienerova filtrace, která ve frekvenční oblasti explicitně zohledňuje poměr výkonu signálu a šumu a omezuje zesilování tam, kde by vedlo k nestabilní rekonstrukci \cite{gonzalez2018digital}. Frekvenční analýza tak umožňuje nejen šum lépe charakterizovat, ale i zdůvodnit volbu vhodných filtračních a restauračních metod.
+
+\subsubsection{Potlačení šumu pomocí filtrů}
+% 15–20 řádků
+Jedním ze základních přístupů k omezení šumu v obrazových datech je použití filtrace, která se snaží potlačit nežádoucí složky signálu při co nejmenší ztrátě užitečné informace. V praxi se nejčastěji vychází z předpokladu, že šum je převážně vysokofrekvenční (rychlé lokální změny), zatímco plynulé části obrazu odpovídají nízkým prostorovým frekvencím. Nízkopásmové filtry (např. Gaussovské rozostření) proto dokáží šum výrazně redukovat, ale zároveň vedou k rozmazání hran a úbytku detailů, protože hrany a textury jsou také reprezentovány vyššími frekvencemi \cite{gonzalez2018digital}. Filtrace tak vždy představuje kompromis mezi „vyhlazením“ a zachováním ostrosti. 
+
+Kromě lineárních filtrů se často používají i nelineární metody, které dokáží lépe zachovat hrany. Typickým příkladem je mediánový filtr, který je účinný zejména proti impulsnímu (salt-and-pepper) šumu, protože nahrazuje hodnotu pixelu mediánem v lokálním okolí a tím odstraňuje izolované extrémy bez výrazného rozmazání hran \cite{gonzalez2018digital}. Pro šum vznikající při snímání (např. šum senzoru) mohou být vhodné i adaptivní filtry, které mění intenzitu vyhlazování podle lokální variability obrazu: v homogenních oblastech filtrují více, zatímco v okolí hran méně. 
+
+Ve frekvenční oblasti lze šum potlačovat pomocí frekvenčních filtrů (např. ideálního, Butterworthova nebo Gaussovského nízkopásmového filtru), případně cíleně pomocí zádržných (notch) filtrů, pokud má šum periodický charakter a projeví se jako výrazné špičky ve spektru \cite{Strachota2022}. Volba filtru a jeho parametrů by měla vycházet z typu šumu a požadované kvality výsledku, protože příliš agresivní filtrace může odstranit nejen šum, ale i jemné struktury, které tvoří vizuálně podstatnou část informace v obraze.
+
+\subsection{Model kamery a pohybu}
+Model kamery a pohybu představuje důležitý teoretický základ pro pochopení vzniku rozmazání pohybem i pro návrh metod jeho potlačení. Kamera převádí trojrozměrnou scénu na dvourozměrný obraz a v reálných podmínkách do procesu vstupují parametry optiky, expoziční čas i vlastnosti snímače. Pohyb pak může vznikat jak na straně kamery, tak na straně objektů ve scéně, přičemž jejich kombinace určuje výsledný charakter degradace ve videu. V následujících podkapitolách je stručně popsán zobrazovací model kamery a základní rozlišení typů pohybu ve scéně, včetně pojmů globálního a lokálního pohybu a přehledu běžných přístupů k odhadu pohybu ve video datech.
+
+\subsubsection{Zobrazovací model kamery}
+Základním matematickým modelem kamery používaným ve zpracování obrazu je tzv. dírkový model (pinhole camera model), ve kterém je obraz chápán jako perspektivní projekce bodů ze 3D prostoru na 2D obrazovou rovinu \cite{HartleyZisserman2004,Szeliski2022}. Každý bod scény je popsán prostorovými souřadnicemi a kamera jej zobrazuje na pixelové souřadnice v obraze pomocí projekčních vztahů, které závisí na ohniskové vzdálenosti a poloze hlavního bodu. V praxi se tento vztah zapisuje pomocí kamerové matice, která zahrnuje vnitřní parametry kamery (intrinsics), jako jsou ohnisková vzdálenost, velikost pixelu či optické centrum, a vnější parametry (extrinsics), tedy rotace a translace kamery vůči scéně \cite{HartleyZisserman2004,Szeliski2022}. Tento model je zjednodušením reality, ale poskytuje velmi užitečný rámec pro analýzu geometrických vlastností obrazu a pro odvozování pohybových transformací mezi snímky.
+Reálné kamery navíc vykazují odchylky od ideální projekce, zejména optické zkreslení (např. soudkovité nebo poduškovité), vinětaci a rozostření způsobené konečnou aperturou a difrakcí \cite{HartleyZisserman2004}. Pro účely modelování degradace a obnovy obrazu je důležitá také doba expozice: během ní kamera integruje dopadající světlo, což při pohybu vede k rozmazání. Snímač obvykle vzorkuje obrazovou rovinu do mřížky pixelů a naměřené hodnoty jsou dále kvantizovány, což může přidávat další omezení a artefakty. Kombinace projekce, vzorkování a integrace během expozice tvoří základní řetězec, který určuje, jak se pohyb a optické vlastnosti projeví ve výsledném obrazu nebo videu \cite{Navarro2011MotionBlur}.
+
+\subsubsection{Pohyb kamery vs. pohyb objektů}
+Pohyb ve videu může vznikat dvěma hlavními způsoby: pohybem kamery nebo pohybem objektů ve scéně. Pohyb kamery zahrnuje typicky translaci (posun), rotaci, případně změnu ohniskové vzdálenosti (zoom). V takovém případě se mění zobrazení celé scény a pohyb je často konzistentní napříč většinou obrazu, zejména u vzdálených scén nebo při rotaci kolem optického středu. Například při panningu (otáčení kamery při sledování děje) se většina pixelů posouvá podobným směrem a vzniká charakteristické rozmazání ve směru pohybu.
+Naopak pohyb objektů ve scéně znamená, že kamera zůstává relativně stabilní, ale některé části obrazu se mění v důsledku pohybu jednotlivých objektů (např. osoba, vozidlo, zvíře). V takovém případě je pohyb lokálně omezený a různé oblasti obrazu mohou mít různé vektory posunu i různé rychlosti. To výrazně komplikuje modelování degradace, protože výsledné rozmazání není prostorově invariantní: jiná PSF může platit pro objekt v pohybu a jiná pro statické pozadí. V reálných videích se navíc často kombinují oba typy pohybu současně, například když se kamera pohybuje a zároveň se pohybují objekty ve scéně, což vede k ještě složitějšímu prostorově proměnnému rozmazání.
+
+\subsubsection{Globální a lokální pohyb ve scéně}
+Pro zpracování videa je užitečné rozlišovat globální a lokální pohyb. Globální pohyb popisuje transformaci, která přibližně platí pro velkou část obrazu, typicky v důsledku pohybu kamery. Často jej lze aproximovat jednoduchým modelem, například 2D translací, afinní transformací nebo homografií, zejména pokud se jedná o scénu přibližně rovinnou nebo pokud kamera rotuje bez výrazné translace \cite{HartleyZisserman2004,Szeliski2022}. Globální model se využívá například pro stabilizaci videa, panoramatické skládání nebo kompenzaci pohybu před další analýzou.
+Lokální pohyb naopak zahrnuje pohyb jednotlivých objektů, deformace, změny v různých hloubkách a obecně situace, kdy jeden globální model nestačí. Typickým příkladem je pohyb více objektů různými směry nebo parallax efekt při pohybu kamery v 3D scéně, kdy se blízké a vzdálené objekty posouvají různě. V takových případech je vhodné popsat pohyb pomocí pole vektorů (optického toku), které každému bodu (nebo bloku) přiřazuje vlastní směr a velikost posunu. Rozlišení globálního a lokálního pohybu je prakticky důležité, protože určuje, zda lze video zjednodušit kompenzací jedné transformace nebo je nutné používat lokální modely a robustnější metody.
+
+\subsubsection{Odhad pohybu ve videu}
+Odhad pohybu je klíčovým krokem v mnoha úlohách zpracování videa, například při kompresi, stabilizaci, sledování objektů nebo při obnově obrazu a dekonvoluci. Základní přístupy lze rozdělit na blokové metody a metody optického toku. Blokové metody (block matching) rozdělují snímek na bloky a pro každý blok hledají v následujícím snímku nejpodobnější oblast podle zvolené metriky (např. SAD, SSD nebo korelace). Výsledkem jsou vektory pohybu pro jednotlivé bloky, které jsou výpočetně relativně jednoduché a často využívané ve videokodecích \cite{Wiegand2003H264}.
+Optický tok (optical flow) jde více do hloubky a snaží se odhadnout husté pole pohybu pro každý pixel \cite{HornSchunck1981,LucasKanade1981}. Obvykle vychází z předpokladu zachování jasu (brightness constancy) a z požadavku hladkosti pohybového pole, protože bez regularizace je úloha špatně podmíněná. Výsledkem je jemnější popis pohybu, který lépe zachytí deformace a drobné posuny, ale bývá výpočetně náročnější a citlivější na šum, změny osvětlení nebo zakrytí (occlusion). V praxi se často používá kombinace přístupů, například nejprve globální kompenzace pohybu kamery a následně lokální odhad pohybu pro objekty. Pro potřeby modelování rozmazání pohybem je odhad pohybu užitečný zejména jako vodítko pro tvar PSF nebo pro detekci oblastí, kde je rozmazání prostorově proměnné.
+
+\subsection{Hodnocení kvality a metriky}
+Hodnocení kvality je nezbytnou součástí zpracování obrazu a videa, protože umožňuje porovnávat různé metody filtrace, komprese nebo obnovy (např. dekonvoluce) a kvantifikovat, jak moc se výsledek blíží původním datům. V praxi se využívají jak objektivní metriky, které vycházejí z matematického porovnání dvou obrazů (referenčního a zpracovaného), tak subjektivní hodnocení založené na vnímání člověka. Objektivní metriky jsou snadno reprodukovatelné a vhodné pro automatizované testování, ale nemusí vždy odpovídat tomu, co člověk skutečně považuje za kvalitní obraz. Proto se často kombinuje více přístupů: vedle numerického skóre se sledují i vizuální artefakty (např. rozmazání, ringing, blokování) a v ideálním případě se výsledky ověřují i uživatelským hodnocením.
+
+\subsubsection{Objektivní metriky kvality obrazu a videa}
+Objektivní metriky kvality porovnávají výstupní obraz nebo video s referenčním (ideálním) záznamem pomocí matematicky definovaných kritérií. Nejjednodušší metriky vycházejí z pixelové chyby, typicky z průměrné kvadratické chyby (MSE), která měří průměrný rozdíl hodnot pixelů mezi dvěma obrazy. Tyto metriky jsou snadno interpretovatelné a výpočetně nenáročné, ale mají omezení: stejná numerická chyba může odpovídat velmi odlišné subjektivní kvalitě, protože lidské vnímání je citlivější na některé typy deformací než na jiné. Proto se v praxi používají i metriky inspirované vlastnostmi lidského vizuálního systému, které zohledňují strukturu obrazu, kontrast a lokální změny. U videa se navíc hodnotí nejen kvalita jednotlivých snímků, ale i časová konzistence. Pokud metrika ignoruje časovou složku, může být video podle čísel ``dobré'', ale subjektivně rušivé například kvůli blikání detailů nebo nekonzistentnímu šumu mezi snímky. Objektivní metriky proto často slouží jako první filtr pro srovnání metod, zatímco finální posouzení obvykle vyžaduje i vizuální kontrolu \cite{gonzalez2018digital}.
+
+\subsubsection{PSNR a SSIM}
+Mezi nejpoužívanější objektivní metriky patří PSNR (Peak Signal-to-Noise Ratio) a SSIM (Structural Similarity Index) \cite{Wang2004SSIM}. PSNR vychází z MSE a vyjadřuje poměr maximální možné hodnoty signálu k chybě mezi referenčním a testovaným obrazem. Pro obraz s maximální intenzitou $MAX$ je PSNR definováno jako
+\[
+PSNR = 10 \log_{10}\left(\frac{MAX^2}{MSE}\right),
+\]
+kde
+\[
+MSE = \frac{1}{MN}\sum_{m=0}^{M-1}\sum_{n=0}^{N-1}\left(f(m,n)-\hat{f}(m,n)\right)^2.
+\]
+Vyšší PSNR obvykle znamená menší chybu a tedy ``lepší'' výsledek. Výhodou je jednoduchost a rozšířenost, nevýhodou je slabá vazba na vnímanou kvalitu: PSNR může penalizovat i drobné posuny nebo změny kontrastu, které člověk sotva zaznamená, zatímco některé vizuálně rušivé artefakty nemusí zvýšit MSE tolik, aby to PSNR výrazně ovlivnilo.
+SSIM se snaží lépe modelovat lidské vnímání tím, že porovnává lokální strukturu obrazu. V typické podobě kombinuje tři složky: podobnost jasu, kontrastu a struktury v lokálním okně. Zjednodušeně lze SSIM chápat jako metriku, která je vysoká, pokud si dva obrazy zachovávají podobné lokální vzory (hrany, textury), i když se mírně liší v absolutních hodnotách. To je výhodné například při hodnocení metod obnovy, kde je cílem obnovit struktury a detaily bez rušivých artefaktů. V praxi se SSIM často hodnotí jako průměr přes lokální okna a výsledná hodnota leží typicky v intervalu $\langle 0,1\rangle$, kde 1 značí identické obrazy. Přestože je SSIM ``vnímavější'' než PSNR, ani ona není univerzální: některé typy artefaktů (např. časové blikání ve videu) nemusí dostatečně postihnout.
+
+\subsubsection{Subjektivní hodnocení kvality}
+Subjektivní hodnocení kvality vychází z toho, jak výsledný obraz nebo video vnímá člověk. V praxi se typicky realizuje formou uživatelských testů, kde pozorovatelé hodnotí kvalitu na škále (např. MOS -- Mean Opinion Score) nebo provádějí párové porovnání dvou výstupů. Výhodou je, že subjektivní hodnocení dokáže zachytit i jemné vizuální jevy, které jednoduché metriky přehlédnou, například přirozenost textur, rušivost ringing artefaktů nebo dojem ``přepáleného'' odšumu. Nevýhodou je naopak časová náročnost, nutnost kontrolovaných podmínek (monitor, osvětlení, vzdálenost pozorování) a variabilita mezi lidmi. Z tohoto důvodu se v technické praxi běžně používá kombinace objektivních metrik a vizuální inspekce, případně subjektivní testy pouze pro finální srovnání několika nejlepších metod \cite{ITURBT500,ITUTP910}.
+
+
+\section{Návrh řešení}
+Tato kapitola popisuje návrh praktického řešení pro potlačení rozmazání pohybem ve videu. Základem je schéma, která kombinuje odhad pohybu, model rozmazání pomocí PSF a stabilní dekonvoluci s regularizací. Protože se jedná o fotbalové záběry, je nutné počítat s rychlým panningem kamery, výraznými lokálními pohyby hráčů a míče, častými zakrytími (occlusions) a zároveň s proměnlivou strukturou scény (tráva, tribuny, reklamy). Níže je nejprve uveden obecný návrh schéma a poté specifika, která jsou typická právě pro fotbalové video.
+
+\subsection{Celkové schéma algoritmu opravy rozmazání}
+
+\subsubsection{Přehled kroků}
+Navržené schéma je koncipováno tak, aby bylo robustní vůči šumu a zároveň zvládalo prostorově proměnné rozmazání, které je pro reálné video typické. Vstupem je videosekvence, ze které jsou nejprve vybrány snímky, případně krátká časová okna, vhodné pro odhad pohybu. Následuje předzpracování, které může zahrnovat normalizaci jasu, potlačení hrubého šumu a stabilizaci globálního pohybu, aby se zjednodušil následný model rozmazání \cite{Szeliski2022}. Dalším krokem je odhad pohybu mezi snímky, a to buď ve formě globální transformace kamery, nebo hustého pole optického toku. Odhad pohybu slouží jako vodítko pro konstrukci PSF: při panningu typicky vzniká přibližně lineární PSF orientovaná ve směru posunu, zatímco u lokálních pohybů může být PSF odlišná v různých oblastech obrazu \cite{Navarro2011MotionBlur}. Poté se provede dekonvoluce, například ve frekvenční oblasti, která poskytne ostrý odhad snímku. Protože je dekonvoluce citlivá na šum a chyby v PSF, jsou nedílnou součástí navrženého postupu regularizace a kontrola stability řešení \cite{gonzalez2018digital}. Výstupem je obnovený snímek, případně více snímků, a případně také diagnostické mapy, například mapa síly rozmazání nebo masky pohybu, které lze využít pro ladění a hodnocení.
+
+Celkové schéma navrženého řešení je znázorněno na obrázku~\ref{fig:pipeline}. Zpracování začíná extrakcí jednotlivých snímků ze vstupního videa. Následuje odhad globálního i lokálního pohybu mezi snímky, který slouží jako základ pro odhad parametrů rozmazání. Na základě odhadnutého pohybu je konstruována bodová odezva systému (PSF), která popisuje směr a délku rozmazání pohybem. V další fázi je aplikována dekonvoluce ve frekvenční oblasti, typicky pomocí Wienerova filtru nebo regularizované inverze. Poslední krok navrženého schématu zahrnuje lokální korekce a stabilizaci výsledku, aby byla zachována časová konzistence videa.
+
+Navržené schéma slouží jako základ pro praktickou implementaci, která je popsána v následující kapitole.
+
+\subsubsection{Využití Fourierovy transformace}
+Fourierova transformace je v návrhu klíčová zejména proto, že konvoluce v prostorové oblasti odpovídá násobení ve frekvenční oblasti, což výrazně zjednodušuje formulaci dekonvoluce \cite{gonzalez2018digital}. Pokud platí konvoluční model degradace $g=f*h+n$, pak ve spektru dostaneme vztah $G(u,v)=F(u,v)H(u,v)+N(u,v)$. V ideálním (bezšumovém) případě by stačilo dělit $G$ přenosovou funkcí $H$, v praxi však takový postup vede k nestabilitě, zejména tam, kde $|H(u,v)|$ nabývá malých hodnot. Přesto je frekvenční formulace užitečná, protože umožňuje přirozeně popsat, které frekvenční složky byly rozmazáním potlačeny a kde hrozí zesílení šumu. Pro rozmazání pohybem je typické, že přenosová funkce má směrový charakter (anizotropii): některé směry a frekvenční pásma jsou potlačeny více než jiné, což se projeví i v tvaru spektra \cite{Navarro2011MotionBlur}. Toho lze využít například při odhadu parametru rozmazání (směr a délka) z analýzy spektra nebo při volbě vhodné regularizace ve frekvenční oblasti. V rámci schéma se Fourierova transformace uplatní jak při samotné dekonvoluci, tak při diagnostice (vizualizace spektra, detekce periodických složek a artefaktů) a při návrhu filtrů pro potlačení šumu \cite{gonzalez2018digital}.
+
+\subsubsection{Regularizace a stabilita řešení}
+Praktická dekonvoluce je typicky špatně podmíněná úloha: malé chyby v datech nebo v PSF mohou vyvolat velké chyby ve výsledku. Zásadní problém nastává ve frekvencích, kde je $|H(u,v)|$ malé, protože inverze vede k neúměrnému zesílení šumu a vzniku artefaktů (zrnění, ringing) \cite{gonzalez2018digital}. Proto je v návrhu nutná regularizace, která stabilizuje řešení tím, že potlačí nereálné nebo příliš „divoké“ rekonstrukce. Prakticky to znamená zavedení kompromisu mezi věrností pozorovaným datům a hladkostí či strukturou výsledku, například pomocí Tikhonovovy regularizace nebo podobných penalizačních členů \cite{gonzalez2018digital}. V případě videa je navíc žádoucí omezit časovou nekonzistenci: pokud by se každý snímek obnovoval bez vazby na sousedy, mohou vznikat rozdíly, které se subjektivně projeví jako blikání detailů. Stabilita se proto posiluje i vhodnou volbou parametrů (síla regularizace) a kontrolou kvality odhadu pohybu/PSF. V návrhu je výhodné pracovat s jednoduchým modelem (např. lineární PSF pro panning) tam, kde je to opodstatněné, a složitější prostorově proměnný model použít jen tam, kde je to nutné, protože složitost modelu zvyšuje citlivost na chyby \cite{Navarro2011MotionBlur}.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}[
+block/.style={rectangle, draw=black, thick, minimum width=3.5cm, minimum height=1cm, align=center},
+arrow/.style={->, thick}
+]
+
+\node[block] (input) {Vstupní video};
+\node[block, below=of input] (frames) {Extrahování snímků};
+\node[block, below=of frames] (motion) {Odhad pohybu\\(globální / lokální)};
+\node[block, below=of motion] (psf) {Odhad PSF\\(směr a délka rozmazání)};
+\node[block, below=of psf] (deconv) {Dekonvoluce\\(Wiener / regularizace)};
+\node[block, below=of deconv] (refine) {Lokální korekce\\a stabilizace};
+\node[block, below=of refine] (output) {Výstupní video};
+
+\draw[arrow] (input) -- (frames);
+\draw[arrow] (frames) -- (motion);
+\draw[arrow] (motion) -- (psf);
+\draw[arrow] (psf) -- (deconv);
+\draw[arrow] (deconv) -- (refine);
+\draw[arrow] (refine) -- (output);
+
+\end{tikzpicture}
+\caption{Navržené schéma algoritmu pro potlačení rozmazání pohybem ve fotbalovém videu}
+\label{fig:pipeline}
+\end{figure}
+
+
+
+\subsection{Specifika fotbalového videa}
+\subsubsection{Globální a lokální pohyb}
+Fotbalové video kombinuje výrazný globální pohyb (kamera sleduje hru) a lokální pohyby (hráči, míč, rozhodčí). Globální pohyb lze často aproximovat 2D transformací (translace/rotace) nebo homografií, zejména pokud kamera převážně rotuje a scéna je „daleko“ \cite{Szeliski2022,HartleyZisserman2004}. Lokální pohyb je však nesourodý: různé části obrazu se pohybují různými směry a rychlostmi, navíc dochází k zakrytí hráčů a k rychlým změnám pozic. Z hlediska rozmazání to znamená, že PSF není jednotná pro celý snímek: pro pozadí (tráva, tribuny) může být rozmazání dáno kamerou, zatímco pro hráče je rozmazání dáno jejich vlastním pohybem, často s jiným směrem i délkou \cite{Navarro2011MotionBlur}. Proto je praktické schéma rozdělit: nejprve kompenzovat globální pohyb (stabilizovat kameru) a až poté řešit lokální rozmazání na vybraných oblastech (např. kolem hráčů). Odhad lokálního pohybu lze realizovat blokovým párováním nebo optickým tokem; klasické metody optického toku vycházejí z předpokladu zachování jasu a přidávají regularizaci pro stabilitu \cite{HornSchunck1981,LucasKanade1981}. V návrhu je důležité počítat s tím, že rychlé pohyby a rozmazání pohybem samy o sobě zhoršují odhad pohybu, takže se jedná o navzájem provázaný problém (odhad pohybu ovlivňuje deblur a naopak).
+
+\subsubsection{Panning kamery}
+Panning je pro sportovní přenosy typický: kamera se rychle otáčí, aby sledovala míč a hru. Při panningu se většina obrazu posouvá přibližně stejným směrem, a proto lze rozmazání pozadí často modelovat jako přibližně lineární a prostorově invariantní (alespoň lokálně) \cite{Navarro2011MotionBlur}. V praxi ale do hry vstupují další faktory: stabilizace, rolling shutter, změny zoomu a také perspektivní rozdíly v různých částech obrazu. Přesto má panning jednu výhodu: globální pohyb lze relativně dobře odhadnout (např. pomocí robustní transformace mezi snímky), což umožní buď přímo kompenzovat pohyb, nebo z něj odvodit parametry PSF (směr a délku) pro dekonvoluci \cite{Szeliski2022}. Důležitá je i volba, na čem se panning odhaduje: typicky se vyplatí potlačit vliv hráčů (foreground) a opírat se o statické prvky (čáry hřiště, reklamy, tribuny), aby globální model nebyl „stržen“ lokálními pohyby. V návrhu se proto hodí využít masky pohybu nebo robustní metody, které umí ignorovat odlehlé vektory odpovídající hráčům.
+
+\subsubsection{Invarianta lokálního rozmazání}
+Pro praktickou obnovu je užitečné zavést pracovní předpoklad, že v malých oblastech obrazu (patchích) lze rozmazání aproximovat jako lokálně invariantní. Jinými slovy: i když je rozmazání v celém snímku prostorově proměnné, v malém okolí se PSF mění pomalu, a lze tedy použít jednu PSF pro danou oblast \cite{Navarro2011MotionBlur}. Tento předpoklad umožňuje rozdělit snímek na regiony (např. mřížku nebo segmenty podle pohybu) a pro každý region provést samostatnou (ale parametricky řízenou) dekonvoluci. Pro fotbalové video je takový přístup praktický, protože hráči zabírají relativně malé části obrazu, zatímco pozadí má často konzistentní globální rozmazání. Invarianta je však jen aproximace: na hranách objektů, v oblastech s parallaxem nebo při rychlých změnách pohybu se může porušovat a vést k artefaktům. Proto je vhodné kombinovat lokální deblur s hladkým přechodem mezi regiony (např. váhováním nebo blendingem) a hlídat stabilitu pomocí regularizace \cite{gonzalez2018digital}. V návrhu tak tato část tvoří most mezi „teorií jedné PSF“ a realitou sportovního videa, kde se v jednom snímku mohou vedle sebe vyskytovat oblasti s výrazně odlišným pohybem.
+
+\section{Implementace a experimenty}
+% Celkem: ~25--27 stran
+Tato kapitola se věnuje praktické implementaci navrženého algoritmu a jeho experimentálnímu ověření na reálných video datech. Nejprve je popsána implementace jednotlivých částí schéma v prostředí MATLAB, včetně volby parametrů a použitých metod. Následně jsou prezentovány experimentální výsledky, které hodnotí účinnost navrženého přístupu z hlediska detekce rozmazání a kvality obnovy obrazu.
+
+\subsection{Použité nástroje a knihovny}
+% 20--30 řádků
+Pro implementaci navrženého algoritmu byl zvolen programovací jazyk MATLAB \cite{matlab}, který poskytuje vhodné prostředí pro práci s obrazem a videem a zároveň obsahuje rozsáhlou sadu funkcí pro numerické výpočty a zpracování signálů. Výhodou MATLABu je především jeho vysoká úroveň abstrakce, dostupnost optimalizovaných knihoven a snadná vizualizace mezivýsledků, což je důležité zejména při experimentálním ověřování algoritmů.
+
+Pro načítání a zápis videa byla využita třída \texttt{VideoReader} a \texttt{VideoWriter}, které umožňují sekvenční přístup k jednotlivým snímkům videa bez nutnosti načítat celý soubor do paměti. Tento přístup je vhodný z hlediska paměťové náročnosti i výkonu při zpracování delších videí.
+
+Zpracování obrazu bylo realizováno pomocí funkcí z Image Processing Toolboxu. Pro převod barevného obrazu do odstínů šedi byla použita funkce \texttt{rgb2gray}, případně \texttt{im2gray}. Výpočet gradientů obrazu byl proveden pomocí funkcí \texttt{imgradientxy} a \texttt{imgradient}, které implementují Sobelův operátor. Tyto gradienty byly následně využity při analýze směrovosti rozmazání.
+
+Pro detekci příznakových bodů a odhad globálního pohybu mezi snímky byly použity funkce \texttt{detectORBFeatures}, \texttt{extractFeatures} a \texttt{matchFeatures}. Na základě spárovaných bodů byla následně odhadnuta geometrická transformace pomocí funkce \texttt{estimateGeometricTransform2D}. Tento postup umožňuje robustní odhad posunu kamery i v přítomnosti šumu a částečného zakrytí scény.
+
+Model rozmazání byl reprezentován pomocí bodové rozptylové funkce (PSF), která byla generována funkcí \texttt{fspecial} s parametrem \texttt{'motion'}. Tato funkce umožňuje vytvořit lineární model rozmazání pohybem na základě odhadnuté délky a směru pohybu.
+
+\begin{table}[htbp]
+\centering
+\begin{tabular}{ll}
+\toprule
+Knihovny & Účel \\
+\midrule
+VideoReader & Načtení videa \\
+rgb2gray & Převod do šedi \\
+imgradient & Výpočet gradientu \\
+detectORBFeatures & Detekce bodů \\
+estimateGeometricTransform2D & Odhad pohybu \\
+fspecial & Generování PSF \\
+deconvwnr & Wienerův deblur \\
+writetable & Uložení výsledků \\
+\bottomrule
+\end{tabular}
+\caption{Použité MATLAB knihovny a funkce v implementaci}
+\end{table}
+
+Pro obnovu rozmazaného obrazu byl použit Wienerův filtr implementovaný funkcí \texttt{deconvwnr}. Tato funkce provádí dekonvoluci ve frekvenční oblasti a zahrnuje regularizační parametr, který omezuje zesílení šumu. V rámci implementace byla dekonvoluce aplikována samostatně na jednotlivé barevné kanály RGB.
+
+Pro kvantitativní hodnocení ostrosti snímků byla využita metoda založená na rozptylu Laplaceova operátoru, který byl implementován pomocí funkce \texttt{imfilter}. Tato metrika umožňuje jednoduše vyjádřit množství vysokofrekvenčních složek v obraze a slouží jak pro detekci rozmazaných snímků, tak pro vyhodnocení kvality debluru.
+
+Výsledky jednotlivých kroků byly ukládány do tabulek ve formátu CSV pomocí funkce \texttt{writetable}, což umožňuje jejich další analýzu mimo prostředí MATLABu. Pro vizualizaci průběhů a výsledků byly využity standardní grafické funkce MATLABu, jako například \texttt{plot}, \texttt{imshow} a \texttt{subplot}.
+
+\subsection{Využití nástrojů umělé inteligence}
+Při zpracování diplomové práce byl v omezené míře využit nástroj umělé inteligence ChatGPT (OpenAI, verze GPT-5). Tento nástroj byl použit zejména jako podpůrný prostředek při formulaci textu, návrhu struktury práce a konzultaci technických problémů souvisejících s implementací algoritmů.
+
+AI byla využita především pro:
+\begin{itemize}
+    \item pomoc při formulaci a úpravě odborného textu,
+    \item návrh struktury jednotlivých kapitol,
+    \item konzultaci implementačních detailů v prostředí MATLAB.
+\end{itemize}
+
+Veškeré výstupy získané s využitím AI byly autorem kriticky posouzeny, upraveny a ověřeny. Autor práce plně odpovídá za správnost, přesnost a originalitu výsledného textu i implementovaných metod.
+
+\subsection{Implementace algoritmu}
+% 10--12 stran (~500--650 řádků)
+Tato sekce navazuje na předchozí kapitolu, ve které byl popsán návrh řešení, a věnuje se praktické implementaci jednotlivých částí algoritmu v prostředí MATLAB. Důraz je kladen především na volbu parametrů, numerickou stabilitu výpočtu a efektivitu zpracování videa.
+
+\subsubsection{Načtení a předzpracování videa}
+% 30--40 řádků
+Zpracování videa začíná načtením vstupního souboru a získáním jeho základních metadat, jako je snímková frekvence, délka videa a rozlišení jednotlivých snímků. Pro tento účel byla využita třída \texttt{VideoReader}, která umožňuje efektivní sekvenční přístup ke snímkům bez nutnosti načítat celé video do paměti. Tento přístup je vhodný zejména při práci s delšími videi, kde by plné načtení znamenalo výraznou paměťovou zátěž.
+
+Po načtení metadat je video zpracováváno postupně snímek po snímku. Tento způsob zpracování umožňuje nejen snížit paměťové nároky, ale také snadno implementovat analýzu časového vývoje jednotlivých charakteristik, například ostrosti obrazu. Každému snímku je přiřazen odpovídající čas na základě snímkové frekvence, což umožňuje následné grafické zobrazení průběhu analyzovaných veličin v čase.
+
+\begin{table}[h]
+\centering
+\begin{tabular}{|l|c|}
+\hline
+Parametr & Hodnota \\
+\hline
+Snímková frekvence (fps) & 25.00 \\
+Délka videa & 30.04 s \\
+Rozlišení & 1280x720 \\
+Počet snímků & 751 \\
+\hline
+\end{tabular}
+\caption{Základní metadata vstupního videa}
+\end{table}
+
+V rámci předzpracování je každý snímek převeden do odstínů šedi. Tento krok zjednodušuje následné výpočty, protože eliminuje barevnou složku obrazu a ponechává pouze jasovou informaci, která je pro detekci hran a rozmazání klíčová. Převod do šedi je realizován pomocí standardních funkcí MATLABu a je prováděn pouze v těch částech algoritmu, kde není nutná práce s barevnou informací.
+
+Důležitou součástí předzpracování je také výběr reprezentativních snímků pro vizuální kontrolu. Z videa je vybrána sada rovnoměrně rozložených snímků, které poskytují rychlý přehled o obsahu videa a kvalitě obrazu. Tyto snímky jsou následně zobrazeny a případně uloženy na disk pro další analýzu.
+
+Předzpracování dále zahrnuje inicializaci datových struktur pro ukládání výsledků, například pole pro hodnoty ostrosti a časovou osu. Tyto struktury jsou předalokovány na základě odhadovaného počtu snímků, což zvyšuje efektivitu výpočtu a snižuje režii spojenou s dynamickou alokací paměti.
+
+Celý proces načtení a předzpracování je navržen tak, aby byl co nejefektivnější a zároveň dostatečně flexibilní pro další rozšíření. Díky tomu je možné na jeho základě implementovat další kroky schématu, jako je detekce rozmazaných snímků, odhad pohybu nebo samotná dekonvoluce.
+
+\subsubsection{Detekce rozmazaných snímků}
+% 70--90 řádků
+Prvním krokem navrženého schématu je identifikace snímků, které jsou ovlivněny rozmazáním. Cílem této fáze není přesná rekonstrukce rozmazání, ale rychlá a robustní detekce kandidátních snímků, na které bude následně aplikována podrobnější analýza a případná obnova obrazu.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=0.9\linewidth]{img/blur_candidates_matlab_graf.png}
+    \caption{Průběh ostrosti (Variance of Laplacian) v čase s vyznačením blur kandidátů a prahové hodnoty}
+    \label{fig:blur_candidates_matlab_graph}
+\end{figure}
+
+Pro kvantifikaci ostrosti snímků byla zvolena metoda založená na rozptylu Laplaceova operátoru. Tento přístup vychází z faktu, že ostré snímky obsahují větší množství vysokofrekvenčních složek (hran), zatímco rozmazané snímky mají tyto složky potlačené. Laplaceův operátor zvýrazňuje právě tyto vysokofrekvenční změny intenzity, a jeho rozptyl tak slouží jako jednoduchá, ale účinná metrika ostrosti.
+
+Pro každý snímek videa je nejprve provedena konverze do odstínů šedi, aby bylo možné pracovat pouze s jasovou informací. Následně je aplikován diskrétní Laplaceův filtr a z výsledného obrazu je vypočten rozptyl hodnot pixelů. Tato hodnota je použita jako skóre ostrosti daného snímku. Výsledkem je časová řada hodnot ostrosti, která popisuje změny kvality obrazu v průběhu celého videa.
+
+Aby bylo možné lépe identifikovat trend vývoje ostrosti a potlačit vliv šumu, je tato časová řada dále vyhlazena pomocí klouzavého průměru. Vyhlazený průběh umožňuje snadněji rozlišit delší úseky rozmazání od náhodných výkyvů způsobených šumem nebo změnou scény.
+
+Samotná detekce rozmazaných snímků je realizována pomocí statistického prahu. Konkrétně je použit percentilový přístup, kdy za kandidáty rozmazání jsou označeny snímky, jejichž hodnota ostrosti spadá pod zvolený percentil (např. 20 \%). Tento přístup je výhodný, protože se automaticky přizpůsobuje konkrétnímu videu a nevyžaduje ruční nastavování absolutních prahů. Na obrázku~\ref{fig:blur_candidates_matlab_graph} je zobrazen průběh ostrosti v čase spolu s vyhlazeným trendem a detekovanými kandidátními snímky rozmazání.
+
+Výsledkem detekce je množina indexů snímků, které jsou považovány za potenciálně rozmazané. Tyto snímky jsou dále analyzovány a seskupovány do souvislých časových úseků. Seskupení je provedeno na základě rozdílů mezi sousedními indexy: pokud mezi dvěma snímky existuje mezera větší než jeden snímek, je zahájen nový segment. Tímto způsobem vznikají segmenty reprezentující kontinuální úseky rozmazání.
+
+\begin{table}[ht]
+\centering
+\begin{tabular}{|c|c|c|}
+\hline
+\textbf{Snímek} & \textbf{Čas [s]} & \textbf{Ostrost} \\
+\hline
+1  & 0.00 & 0.001591 \\
+2  & 0.04 & 0.001724 \\
+3  & 0.08 & 0.001788 \\
+16 & 0.60 & 0.001737 \\
+17 & 0.64 & 0.001756 \\
+18 & 0.68 & 0.001627 \\
+19 & 0.72 & 0.001684 \\
+20 & 0.76 & 0.001779 \\
+21 & 0.80 & 0.001815 \\
+22 & 0.84 & 0.001818 \\
+23 & 0.88 & 0.001857 \\
+24 & 0.92 & 0.001863 \\
+26 & 1.00 & 0.001841 \\
+28 & 1.08 & 0.001775 \\
+29 & 1.12 & 0.001845 \\
+31 & 1.20 & 0.001838 \\
+33 & 1.28 & 0.001869 \\
+34 & 1.32 & 0.001833 \\
+35 & 1.36 & 0.001826 \\
+36 & 1.40 & 0.001860 \\
+\hline
+\end{tabular}
+\caption{Ukázka hodnot ostrosti kandidátních blur snímků}
+\label{tab:sharpness_sample}
+\end{table}
+
+Segmentace má význam nejen z hlediska přehlednosti, ale i pro další zpracování. Rozmazání způsobené pohybem kamery se totiž typicky vyskytuje v delších úsecích, nikoliv v izolovaných snímcích. Identifikace těchto segmentů umožňuje následně aplikovat odhad pohybu a dekonvoluci pouze tam, kde je to skutečně potřeba.
+
+Výsledky detekce jsou ukládány do tabulkové podoby, která obsahuje indexy snímků, odpovídající čas a hodnotu ostrosti. Dále je vytvořena tabulka segmentů obsahující počáteční a koncové snímky jednotlivých úseků. Tyto výstupy slouží jak pro další automatické zpracování, tak pro experimentální vyhodnocení algoritmu.
+
+Navržený přístup je výpočetně nenáročný a vhodný pro zpracování delších videí. Jeho hlavní výhodou je jednoduchost a robustnost, zatímco nevýhodou je omezená schopnost rozlišovat různé typy rozmazání. Proto je v dalších krocích navrženého postupu doplněn o analýzu směrovosti rozmazání, která umožňuje identifikovat konkrétně rozmazání pohybem způsobené pohybem kamery.
+\subsubsection{Analýza směrovosti rozmazání}
+% 70--90 řádků
+Po detekci kandidátních rozmazaných snímků je dalším krokem analýza směrovosti rozmazání. Cílem této fáze je odlišit obecně neostré snímky (např. vlivem šumu nebo nízkého kontrastu) od snímků, které obsahují výrazné rozmazání způsobené pohybem kamery. Rozmazání pohybem má typicky anizotropní charakter, což znamená, že rozmazání probíhá převážně v jednom směru. Tuto vlastnost lze využít k jeho detekci.
+
+Pro analýzu směrovosti byl použit gradientní přístup založený na Sobelově operátoru. Pro každý kandidátní snímek je nejprve proveden převod do odstínů šedi a následně jsou vypočteny horizontální a vertikální gradienty pomocí funkcí imgradientxy. Z těchto gradientů je následně určena velikost gradientu a jeho směr pomocí funkce imgradient. Směr gradientu je omezen do intervalu 0° až 180°, jelikož opačné směry jsou z hlediska orientace hran ekvivalentní.
+
+Aby byla analýza robustní vůči šumu, jsou dále uvažovány pouze ty pixely, u nichž velikost gradientu překračuje zvolený práh. V implementaci byl tento práh určen jako 75. percentil hodnot gradientu v daném snímku. Tímto způsobem jsou potlačeny slabé hrany a šum a zachovány pouze dominantní struktury obrazu.
+
+Pro vybrané pixely je následně vytvořen histogram orientací gradientu. Interval 0° až 180° je rozdělen na konečný počet intervalů (v implementaci 18), přičemž každý interval akumuluje vážený příspěvek odpovídajících pixelů. Váhou je velikost gradientu, což zajišťuje, že výraznější hrany mají větší vliv na výsledný histogram.
+
+Histogram je následně vyhlazen pomocí klouzavého průměru, aby se potlačil vliv lokálních fluktuací. Na základě tohoto histogramu je definována míra směrovosti (directionality score) jako poměr maximální hodnoty histogramu k jeho průměrné hodnotě. Vysoká hodnota tohoto skóre indikuje, že většina gradientů je orientována v jednom směru, což je typický znak rozmazání pohybem.
+
+Kromě samotného skóre je z histogramu určena také dominantní orientace rozmazání, která odpovídá intervalu s nejvyšší hodnotou. Tato informace je důležitá pro následnou konstrukci bodové rozptylové funkce (PSF), která modeluje směr a délku rozmazání.
+
+Výsledkem této fáze je tabulka obsahující u každého kandidátního snímku jeho časovou pozici, hodnotu ostrosti, míru směrovosti a dominantní úhel rozmazání, jak ukazuje tabulka \ref{tab:directionality}. Na základě těchto údajů lze identifikovat snímky s nejvýraznějším rozmazáním pohybem, které se vyznačují vysokou hodnotou směrovosti a konzistentním dominantním úhlem. Tyto snímky jsou následně využity k odhadu globálního pohybu kamery a ke konstrukci bodové rozptylové funkce (PSF), která v dalších krocích zpracování slouží jako model rozmazání.
+
+\begin{table}[htbp]
+\centering
+\caption{Ukázka kandidátních snímků s vysokou směrovostí rozmazání}
+\begin{tabular}{c c c c c}
+\hline
+Snímek & Čas [s] & Ostrost & Směrovost & Úhel [°] \\
+\hline
+1  & 0.00 & 0.00159 & 2.92 & 85 \\
+2  & 0.04 & 0.00172 & 2.79 & 85 \\
+3  & 0.08 & 0.00179 & 2.77 & 85 \\
+16 & 0.60 & 0.00174 & 2.99 & 85 \\
+17 & 0.64 & 0.00176 & 3.00 & 85 \\
+18 & 0.68 & 0.00163 & 3.03 & 85 \\
+19 & 0.72 & 0.00168 & 3.02 & 85 \\
+20 & 0.76 & 0.00178 & 2.95 & 85 \\
+\hline
+\end{tabular}
+\label{tab:directionality}
+\end{table}
+
+Analýza směrovosti představuje klíčový krok celého schématu, protože umožňuje filtrovat pouze ty snímky, u nichž je vhodné aplikovat dekonvoluci. Tím se zvyšuje stabilita algoritmu a zároveň se snižuje riziko zhoršení kvality snímků, které nejsou rozmazány pohybem.
+
+
+\subsubsection{Odhad pohybu kamery}
+% 80--100 řádků
+
+Odhad pohybu kamery představuje klíčový krok navrženého schématu, protože umožňuje rozlišit globální pohyb způsobený kamerou od lokálních pohybů objektů ve scéně. V kontextu fotbalového videa je tento krok obzvlášť důležitý, jelikož dominantní složkou rozmazání pohybem bývá právě panning kamery sledující hru.
+
+Cílem této fáze je odhadnout transformaci mezi dvěma po sobě jdoucími snímky videa, která co nejlépe popisuje globální pohyb scény. Tento pohyb lze následně využít jak pro stabilizaci videa, tak pro odhad parametrů bodové rozptylové funkce (PSF), konkrétně směru a velikosti rozmazání.
+
+Pro odhad pohybu byla zvolena metoda založená na detekci a párování příznakových bodů (feature-based approach). Tento přístup je robustní vůči částečnému zakrytí scény, změnám osvětlení i přítomnosti lokálních pohybů, které jsou ve fotbalovém videu běžné.
+
+Nejprve jsou v každém snímku detekovány výrazné body pomocí algoritmu ORB (\textit{Oriented FAST and Rotated BRIEF}). Tento algoritmus kombinuje rychlou detekci rohů (FAST) s robustním deskriptorem (BRIEF), který je invariantní vůči rotaci a částečně i změnám měřítka. Výsledkem je množina příznakových bodů reprezentujících charakteristické struktury obrazu, jako jsou rohy čar hřiště, hrany objektů nebo kontrastní přechody.
+
+Pro každý detekovaný bod je následně vypočten deskriptor, který slouží k jeho jednoznačné identifikaci. Deskriptory mezi dvěma snímky jsou následně spárovány pomocí metody \texttt{matchFeatures}, která hledá nejbližší odpovídající dvojice na základě vzdálenosti v prostoru deskriptorů. Pro zvýšení spolehlivosti jsou použity pouze tzv. vzájemně nejlepší shody (mutual matches).
+
+Získaná množina odpovídajících bodů však může obsahovat i chybné páry (outliers), například v důsledku pohybu hráčů nebo šumu. Proto je pro odhad globální transformace použita robustní metoda RANSAC (\textit{Random Sample Consensus}), která iterativně vybírá podmnožiny bodů a hledá model, který maximalizuje počet konzistentních shod.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{img/matched_inliers.png}
+    \caption{Ukázka párování příznakových bodů mezi dvěma po sobě jdoucími snímky videa. Zobrazeny jsou pouze inlier body, které byly po robustním odhadu transformace vyhodnoceny jako konzistentní a použity pro odhad globálního pohybu kamery.}
+    \label{fig:matched_inliers}
+\end{figure}
+
+Samotná transformace mezi snímky je modelována pomocí afinní transformace, která zahrnuje translaci, rotaci, škálování a smyk. Tento model představuje vhodný kompromis mezi jednoduchostí a schopností popsat typický pohyb kamery při panningu. V případě výraznější perspektivní změny by bylo možné použít i obecnější model homografie, avšak za cenu vyšší citlivosti na chyby v odpovídajících bodech.
+
+Výsledkem odhadu je transformační matice $T$, která popisuje převod souřadnic mezi dvěma snímky. Z této matice lze následně odvodit vektor posunu kamery, jenž odpovídá dominantní složce pohybu. Směr tohoto vektoru určuje orientaci rozmazání pohybem, zatímco jeho velikost je úměrná délce rozmazání.
+
+Pro zvýšení stability odhadu je možné transformace mezi více snímky akumulovat nebo průměrovat v rámci detekovaných segmentů rozmazání. Tento přístup omezuje vliv náhodných chyb a zajišťuje konzistentnější odhad pohybu v čase.
+
+V praxi je důležité také omezit vliv lokálních pohybů objektů, zejména hráčů. Toho lze dosáhnout například filtrováním bodů na základě jejich reziduální chyby po aplikaci transformace nebo preferencí bodů v oblastech s nízkou dynamikou (např. pozadí hřiště). Tím se zajistí, že výsledný model bude reprezentovat skutečný pohyb kamery, nikoliv kombinaci různých pohybů ve scéně.
+
+Odhad pohybu kamery tak poskytuje klíčovou informaci pro následující fázi modelování rozmazání. Přesnost tohoto kroku má zásadní vliv na kvalitu výsledné dekonvoluce, protože chybný odhad směru nebo velikosti pohybu vede k nesprávné PSF a následně k artefaktům v rekonstruovaném obraze.
+
+\subsubsection{Modelování rozmazání pomocí PSF}
+Rozmazání obrazu způsobené pohybem kamery lze matematicky modelovat pomocí tzv. bodové rozptylové funkce (Point Spread Function, PSF). Tato funkce popisuje, jak se ideální bod v obraze rozprostře vlivem zobrazovacího systému a pohybu během expozice.
+
+Obecně lze degradovaný obraz $g(x,y)$ vyjádřit jako konvoluci původního (ostrého) obrazu $f(x,y)$ s PSF $h(x,y)$ a přídavného šumu $n(x,y)$:
+\begin{equation}
+g(x,y) = f(x,y) * h(x,y) + n(x,y),
+\end{equation}
+kde symbol $*$ označuje konvoluci.
+
+V případě rozmazání pohybem způsobeného pohybem kamery lze bodovou rozptylovou funkci (PSF) aproximovat lineární funkcí odpovídající trajektorii pohybu během expozice. Je-li pohyb kamery přibližně konstantní, lze PSF modelovat jako úsečku s danou délkou a orientací.
+
+Parametry této úsečky jsou přímo odvozeny z odhadnutého vektoru pohybu kamery:
+\begin{itemize}
+    \item délka PSF $L$ odpovídá velikosti posunu kamery,
+    \item úhel $\theta$ odpovídá směru pohybu.
+\end{itemize}
+
+Velikost pohybu je určena jako:
+\begin{equation}
+L = \sqrt{d_x^2 + d_y^2},
+\end{equation}
+kde $d_x$ a $d_y$ jsou složky odhadnutého posunu mezi dvěma snímky. Úhel pohybu je pak definován jako:
+\begin{equation}
+\theta = \arctan2(d_y, d_x).
+\end{equation}
+
+V praktické implementaci je délka PSF často škálována faktorem $\alpha$, který zohledňuje rozdíl mezi skutečným pohybem kamery a jeho projekcí do diskrétního obrazu:
+\begin{equation}
+L_{\text{PSF}} = \alpha \cdot L.
+\end{equation}
+
+Takto definovanou PSF lze generovat například pomocí funkce \texttt{fspecial('motion', L, $\theta$)} v prostředí MATLAB, která vytvoří diskrétní jádro reprezentující lineární rozmazání.
+
+Přesnost modelu PSF má zásadní vliv na kvalitu následné dekonvoluce. Nesprávně odhadnutá délka nebo směr rozmazání vede k artefaktům, jako jsou přezostření, ringing nebo zesílení šumu. Proto je klíčové, aby odhad pohybu kamery byl co nejpřesnější a stabilní napříč snímky.
+
+V reálných scénách navíc nemusí být pohyb kamery ideálně lineární ani konstantní. Model PSF jako lineárního jádra tedy představuje zjednodušení, které je však v mnoha případech dostatečně přesné pro účely obnovy obrazu. V případě složitějšího pohybu by bylo nutné uvažovat prostorově proměnné PSF nebo pokročilejší modely rozmazání.
+
+\subsubsection{Obnova obrazu pomocí Wienerova filtru}
+
+Po odhadu bodové rozptylové funkce (PSF) lze přistoupit k obnově rozmazaného obrazu pomocí dekonvoluce. Jednou z nejčastěji používaných metod je Wienerův filtr, který představuje kompromis mezi potlačením rozmazání a omezením zesílení šumu.
+
+Vycházíme z degradačního modelu:
+\begin{equation}
+g(x,y) = f(x,y) * h(x,y) + n(x,y),
+\end{equation}
+kde $g(x,y)$ je pozorovaný (rozmazaný) obraz, $f(x,y)$ je původní ostrý obraz, $h(x,y)$ je PSF a $n(x,y)$ představuje šum.
+
+Ve frekvenční oblasti lze tento vztah zapsat jako:
+\begin{equation}
+G(u,v) = F(u,v) \cdot H(u,v) + N(u,v),
+\end{equation}
+kde $G$, $F$, $H$ a $N$ jsou Fourierovy transformace příslušných funkcí.
+
+Ideální inverzní filtr by měl tvar:
+\begin{equation}
+F(u,v) = \frac{G(u,v)}{H(u,v)},
+\end{equation}
+avšak tento přístup je velmi citlivý na šum, zejména v místech, kde $H(u,v)$ nabývá malých hodnot. Wienerův filtr tento problém řeší zavedením regularizačního členu:
+
+\begin{equation}
+\hat{F}(u,v) = \frac{H^*(u,v)}{|H(u,v)|^2 + K} \cdot G(u,v),
+\end{equation}
+kde $H^*(u,v)$ je komplexně sdružená hodnota PSF ve frekvenční oblasti a $K$ je parametr určující poměr výkonu šumu k výkonu signálu.
+
+Parametr $K$ hraje klíčovou roli při kompromisu mezi ostrostí a stabilitou výsledku:
+\begin{itemize}
+    \item malé hodnoty $K$ vedou k agresivní dekonvoluci a ostřejšímu obrazu, avšak mohou způsobit zesílení šumu,
+    \item větší hodnoty $K$ potlačují šum, ale zároveň snižují míru doostření.
+\end{itemize}
+
+V praktické implementaci je Wienerův filtr aplikován přímo ve spatřovací oblasti pomocí funkce \texttt{deconvwnr} v prostředí MATLAB:
+\begin{equation}
+f_{\text{restored}} = \texttt{deconvwnr}(g, h, K).
+\end{equation}
+
+Kvalita obnovy obrazu silně závisí na přesnosti odhadu PSF. Pokud jsou parametry PSF (zejména délka a směr rozmazání) odhadnuty nepřesně, může dojít k artefaktům, jako jsou tzv. ringing efekty v okolí hran nebo lokální přezostření.
+
+Pro kvantitativní vyhodnocení kvality obnovy byla použita metrika ostrosti založená na varianci Laplaceova operátoru. Tato metrika měří množství vysokofrekvenčních složek v obraze a lze ji interpretovat jako indikátor ostrosti:
+\begin{equation}
+S = \mathrm{Var}(\nabla^2 f),
+\end{equation}
+kde $\nabla^2 f$ představuje Laplaceův filtr aplikovaný na obraz.
+
+V experimentální části bylo pozorováno, že po aplikaci Wienerova filtru dochází k nárůstu hodnoty této metriky, což odpovídá subjektivně vnímanému zvýšení ostrosti obrazu. Nicméně příliš agresivní dekonvoluce může vést k nežádoucímu zesílení šumu, což se rovněž projeví zvýšením této metriky bez reálného zlepšení vizuální kvality.
+
+Z tohoto důvodu je vhodné volit parametr $K$ empiricky a případně testovat více kombinací parametrů PSF (např. různé délky rozmazání), jak bylo provedeno v rámci experimentální části této práce.
+
+Je také důležité zmínit, že Wienerův filtr předpokládá lineární a prostorově invariantní degradaci. V reálných podmínkách však může být rozmazání prostorově proměnné (např. při rotaci kamery nebo změně rychlosti pohybu), což omezuje účinnost této metody. Přesto Wienerův filtr představuje efektivní a výpočetně nenáročný nástroj pro základní obnovu obrazu.
+
+\subsubsection{Aplikace na segmenty videa}
+Navržený postup obnovy obrazu nebyl aplikován na celé video jako celek, ale pouze na vybrané segmenty, ve kterých bylo detekováno výrazné rozmazání pohybem. Tento přístup vychází z předpokladu, že rozmazání se v reálném videu nevyskytuje rovnoměrně, ale pouze v určitých časových úsecích, typicky při rychlém pohybu kamery.
+
+Na základě průběhu metriky ostrosti a následné detekce kandidátů byly identifikovány souvislé úseky snímků, které vykazovaly nízkou ostrost a zároveň výraznou směrovost gradientů. Tyto úseky byly sloučeny do segmentů definovaných počátečním a koncovým snímkem.
+
+Pro každý segment byl následně proveden samostatný odhad globálního pohybu kamery. Tento odhad byl realizován na základě několika nejvýraznějších kandidátních snímků v daném segmentu, čímž se zvýšila robustnost vůči šumu a lokálním odchylkám. Z výsledného pohybového modelu byla následně odvozena odpovídající bodová rozptylová funkce (PSF), která byla použita pro dekonvoluci všech snímků v daném segmentu.
+
+Výhodou tohoto přístupu je, že každý segment může mít vlastní parametry PSF, které lépe odpovídají lokálním podmínkám pohybu. Tím se zvyšuje kvalita obnovy obrazu ve srovnání s použitím jedné globální PSF pro celé video.
+
+Pro vyhodnocení účinnosti debluru byla použita metrika ostrosti založená na varianci Laplaceova operátoru. Tato metrika byla sledována v čase jak pro původní, tak pro obnovené snímky. Graf průběhu ostrosti v čase umožňuje vizuálně identifikovat segmenty s výrazným rozmazáním a zároveň ukazuje zlepšení po aplikaci dekonvoluce.
+
+Kvantitativní vyhodnocení bylo provedeno na úrovni jednotlivých segmentů, kde byla porovnávána průměrná ostrost před a po debluru. Výsledky lze shrnout do tabulky obsahující počáteční a koncové snímky segmentu, průměrné hodnoty ostrosti a relativní zlepšení. Toto srovnání poskytuje přehled o účinnosti metody v různých částech videa.
+
+Z experimentů vyplývá, že aplikace debluru pouze na vybrané segmenty vede k efektivnějšímu zpracování videa. Nedochází k zbytečné úpravě ostrých snímků, což minimalizuje riziko vzniku artefaktů a zároveň snižuje výpočetní náročnost celého procesu.
+
+Je však třeba poznamenat, že kvalita výsledků závisí na přesnosti detekce segmentů a odhadu pohybu. V případě nesprávné identifikace segmentu nebo nepřesného odhadu PSF může dojít k nedostatečné obnově obrazu nebo naopak ke vzniku nežádoucích artefaktů.
+
+Navržený segmentační přístup tak představuje kompromis mezi kvalitou výsledku a výpočetní efektivitou. V praxi se ukazuje jako vhodný zejména pro videa s nepravidelným výskytem rozmazání pohybem, kde umožňuje cílenou aplikaci dekonvoluce pouze tam, kde je skutečně potřeba.
+
+\subsection{Optimalizace výpočtu}
+Zpracování video dat představuje z hlediska výpočetní náročnosti i paměťových požadavků významnou výzvu. Navržený algoritmus pracuje s desítkami až stovkami snímků, přičemž pro každý z nich provádí několik relativně náročných operací, jako je konvoluce, výpočet gradientů nebo párování příznakových bodů. Proto bylo nutné věnovat pozornost optimalizaci výpočtu tak, aby byl algoritmus prakticky použitelný i pro delší videa.
+
+Optimalizace byla zaměřena především na dvě oblasti: efektivní práci s video streamem a snížení výpočetní náročnosti jednotlivých kroků schématu. Důraz byl kladen na minimalizaci paměťových nároků, omezení redundantních výpočtů a využití vektorových operací, které jsou v prostředí MATLAB výrazně efektivnější než iterativní zpracování.
+
+Dalším důležitým aspektem bylo rozdělení algoritmu do samostatných funkčních bloků, které lze nezávisle ladit a optimalizovat. Tento přístup umožňuje nejen lepší přehlednost implementace, ale také snadnější identifikaci výpočetně nejnáročnějších částí a jejich následnou optimalizaci.
+
+\subsubsection{Práce s video streamem}
+% 50--70 řádků
+Zpracování video dat představuje z hlediska výpočetní náročnosti i paměťových požadavků významnou výzvu. Navržený algoritmus pracuje s desítkami až stovkami snímků, přičemž pro každý z nich provádí několik relativně náročných operací, jako je konvoluce, výpočet gradientů nebo párování příznakových bodů. Proto bylo nutné věnovat pozornost optimalizaci výpočtu tak, aby byl algoritmus prakticky použitelný i pro delší videa.
+
+Optimalizace byla zaměřena především na dvě oblasti: efektivní práci s video streamem a snížení výpočetní náročnosti jednotlivých kroků schématu. Důraz byl kladen na minimalizaci paměťových nároků, omezení redundantních výpočtů a využití vektorových operací, které jsou v prostředí MATLAB výrazně efektivnější než iterativní zpracování.
+
+Dalším důležitým aspektem bylo rozdělení algoritmu do samostatných funkčních bloků, které lze nezávisle ladit a optimalizovat. Tento přístup umožňuje nejen lepší přehlednost implementace, ale také snadnější identifikaci výpočetně nejnáročnějších částí a jejich následnou optimalizaci.
+
+\subsubsection{Výpočetní náročnost algoritmu}
+% 70--100 řádků
+Výpočetní náročnost navrženého algoritmu je dána kombinací několika dílčích kroků, které se liší svou složitostí. Z hlediska asymptotické složitosti lze jednotlivé části schéma charakterizovat následovně.
+
+Výpočet ostrosti pomocí Laplaceova operátoru má lineární složitost vzhledem k počtu pixelů ve snímku, tedy $\mathcal{O}(N)$, kde $N$ představuje počet pixelů. Tento krok je aplikován na všechny snímky videa, a proto tvoří významnou část celkové výpočetní zátěže. Díky využití konvoluce a vektorových operací je však tento výpočet v MATLABu relativně efektivní.
+
+Analýza směrovosti rozmazání zahrnuje výpočet gradientů a tvorbu histogramu orientací. I tento krok má přibližně lineární složitost $\mathcal{O}(N)$ pro každý snímek, avšak je aplikován pouze na omezený počet kandidátních snímků. Tím se jeho celkový dopad na výpočetní čas výrazně snižuje.
+
+Nejnáročnější částí algoritmu je odhad pohybu kamery založený na detekci a párování příznakových bodů. Detekce ORB příznaků má složitost přibližně $\mathcal{O}(N)$, avšak párování deskriptorů může dosahovat složitosti až $\mathcal{O}(M^2)$, kde $M$ je počet detekovaných bodů. Tento krok je proto optimalizován omezením počtu zpracovávaných snímků a použitím pouze nejvýznamnějších kandidátů.
+
+Samotná dekonvoluce pomocí Wienerova filtru je realizována ve frekvenční oblasti pomocí rychlé Fourierovy transformace (FFT), což vede ke složitosti $\mathcal{O}(N \log N)$ pro jeden snímek. Tento krok je aplikován pouze na snímky v detekovaných segmentech, což výrazně omezuje jeho celkový výpočetní dopad.
+
+Celková výpočetní složitost algoritmu je tedy přibližně lineární vzhledem k počtu snímků, přičemž dominantní složky představují výpočet ostrosti a případně dekonvoluce. Díky segmentačnímu přístupu však není nutné aplikovat výpočetně náročné operace na celé video, ale pouze na vybrané úseky.
+
+Z praktického hlediska lze konstatovat, že doba zpracování roste lineárně s délkou videa a kvadraticky s počtem detekovaných příznakových bodů při odhadu pohybu. Proto je vhodné omezit počet bodů nebo použít rychlejší aproximační metody párování.
+
+Další možností optimalizace je paralelizace výpočtu. Některé části algoritmu, například výpočet ostrosti nebo dekonvoluce jednotlivých snímků, lze zpracovávat nezávisle, což umožňuje využití vícejádrových procesorů nebo GPU akcelerace. MATLAB pro tyto účely nabízí nástroje jako \texttt{parfor} nebo GPU toolbox, které mohou výrazně zkrátit dobu výpočtu.
+
+Závěrem lze říci, že navržený algoritmus je z hlediska výpočetní náročnosti efektivní a škálovatelný. Díky vhodně zvoleným optimalizačním strategiím je možné jej aplikovat i na delší videosekvence bez nutnosti výrazného zjednodušení modelu nebo snížení kvality výsledků.
+
+\subsubsection{Testovací data}
+Pro účely experimentálního ověření navrženého algoritmu bylo použito reálné video zachycující fotbalové utkání. Tento typ dat byl zvolen záměrně, protože obsahuje přirozené a dynamické pohyby kamery, které vedou ke vzniku rozmazání pohybem, zejména při horizontálním panningu při sledování hry.
+
+Testovací video má rozlišení $1280 \times 720$ pixelů a snímkovou frekvenci 25 snímků za sekundu. Celková délka videa je přibližně 30 sekund, což odpovídá zhruba 750 snímkům. Tyto parametry představují realistický scénář běžného sportovního záznamu, který je dostatečně náročný z hlediska výpočetního zpracování i kvality obrazu.
+
+Video bylo pořízeno statickou kamerou, která však během záznamu vykonává plynulé pohyby (panning) sledující dění na hřišti. Právě tyto pohyby způsobují vznik rozmazání pohybem, který se projevuje jako lineární rozmazání obrazu ve směru pohybu kamery. Kromě globálního pohybu kamery obsahuje video také lokální pohyby objektů, zejména hráčů, což dále zvyšuje komplexitu scény.
+
+Významnou vlastností zvolených dat je také přítomnost struktur s výraznými hranami, jako jsou čáry hřiště, branky nebo kontrastní prvky na dresech hráčů. Tyto struktury jsou vhodné pro detekci příznakových bodů a analýzu směrovosti rozmazání, což jsou klíčové kroky navrženého algoritmu.
+
+Pro účely experimentů bylo video zpracováváno sekvenčně po jednotlivých snímcích pomocí třídy \texttt{VideoReader}. Tento přístup umožňuje efektivní práci s daty bez nutnosti načítat celé video do paměti, což je důležité zejména při zpracování delších sekvencí.
+
+Z testovacího videa byla dále vybrána sada reprezentativních snímků rovnoměrně rozložených v čase, které sloužily pro vizuální kontrolu kvality obrazu a ověření funkčnosti jednotlivých kroků algoritmu. Tyto snímky umožňují rychlé posouzení výskytu rozmazání a jeho charakteru.
+
+V průběhu experimentů byla data dále rozšiřována o odvozené informace, jako jsou časové řady ostrosti snímků, tabulky kandidátních rozmazaných snímků, segmenty rozmazání a parametry odhadnutého pohybu kamery. Tyto struktury byly ukládány ve formátu CSV a sloužily jak pro další zpracování, tak pro kvantitativní vyhodnocení výsledků.
+
+Zvolená testovací data tak poskytují vhodný kompromis mezi jednoduchostí a realističností. Obsahují dostatečné množství rozmazání pohybem pro ověření algoritmu, zároveň však umožňují přehlednou analýzu jednotlivých kroků zpracování a jejich vlivu na výslednou kvalitu obrazu.
+
+\subsubsection{Vyhodnocení detekce rozmazání}
+Vyhodnocení detekce rozmazaných snímků bylo provedeno na základě časové řady ostrosti obrazu, která byla určena pomocí rozptylu Laplaceova operátoru. Tato metrika umožňuje kvantifikovat množství vysokofrekvenčních složek v obraze a je tedy vhodná pro odlišení ostrých a rozmazaných snímků.
+
+Na základě vypočtených hodnot ostrosti byl aplikován percentilový práh, konkrétně 20. percentil, který rozdělil snímky na potenciálně rozmazané a ostatní. Tento přístup se ukázal jako vhodný zejména díky své adaptivitě – práh se automaticky přizpůsobuje charakteru konkrétního videa a nevyžaduje ruční ladění absolutních hodnot. Průběh ostrosti v čase spolu s vyznačenými kandidátními snímky a prahovou hodnotou je znázorněn na obrázku~\ref{fig:blur_candidates_matlab_graph}.
+
+Výsledkem detekce byla množina kandidátních snímků, které vykazovaly nízkou ostrost. Tyto snímky byly dále analyzovány a seskupeny do souvislých segmentů. Segmentace probíhala na základě rozdílů mezi indexy snímků, přičemž souvislé úseky byly interpretovány jako časové intervaly výskytu rozmazání.
+
+Z experimentů vyplývá, že detekce je schopna spolehlivě identifikovat úseky videa, ve kterých dochází k výraznému rozmazání pohybem. Tyto úseky typicky odpovídají rychlým pohybům kamery, například při sledování hráče nebo změně směru hry. V těchto situacích dochází k poklesu hodnoty ostrosti, který je dobře zachycen použitou metrikou.
+
+Naopak u statičtějších částí videa, kde je pohyb kamery minimální, zůstávají hodnoty ostrosti stabilní a snímky nejsou klasifikovány jako rozmazané. To potvrzuje, že metoda není náchylná k falešným detekcím v klidných scénách.
+
+Určitým omezením metody je její citlivost na změny kontrastu a osvětlení. V některých případech může dojít k tomu, že snímky s nízkým kontrastem jsou vyhodnoceny jako rozmazané, i když ve skutečnosti neobsahují rozmazání pohybem. Tento problém je však částečně eliminován následnou analýzou směrovosti rozmazání, která umožňuje odlišit skutečné rozmazání pohybem od jiných typů degradace obrazu.
+
+Důležitým aspektem je také volba velikosti okna pro vyhlazení časové řady ostrosti. Použití klouzavého průměru vede k potlačení náhodných výkyvů způsobených šumem a umožňuje lépe identifikovat delší úseky rozmazání. Příliš velké okno by však mohlo vést ke ztrátě časového rozlišení a rozmazání hranic segmentů.
+
+Kvantitativní vyhodnocení bylo provedeno pomocí počtu detekovaných kandidátních snímků a počtu vzniklých segmentů. V testovaném videu bylo detekováno několik desítek procent snímků jako potenciálně rozmazaných, což odpovídá charakteru záznamu s častým pohybem kamery. Segmentace následně tyto snímky efektivně seskupila do menšího počtu souvislých úseků.
+
+Celkově lze konstatovat, že použitý přístup k detekci rozmazání je jednoduchý, výpočetně nenáročný a dostatečně robustní pro praktické použití. Přestože neposkytuje dokonalé rozlišení všech typů degradace obrazu, v kombinaci s následnou analýzou směrovosti tvoří spolehlivý základ pro další kroky pipeline, zejména odhad pohybu kamery a obnovu obrazu.
+
+\subsubsection{Vyhodnocení odhadu pohybu}
+Vyhodnocení odhadu pohybu kamery bylo zaměřeno na posouzení přesnosti a stability výpočtu transformačního modelu mezi dvojicemi snímků. Odhad pohybu byl realizován pomocí párování příznakových bodů a následného robustního odhadu afinní transformace s využitím metody RANSAC.
+
+Pro každý analyzovaný segment rozmazání byly vybrány reprezentativní snímky s vysokou mírou směrovosti, na kterých byl proveden odhad pohybu. Tento přístup umožňuje snížit vliv šumu a lokálních pohybů objektů, které by mohly negativně ovlivnit výsledný model. Získaná transformační matice byla následně použita pro výpočet vektoru posunu kamery, jehož složky $d_x$ a $d_y$ určují směr a velikost pohybu.
+
+Kvalita odhadu byla nejprve posouzena vizuálně na základě párování příznakových bodů mezi dvěma snímky. Na obrázku~\ref{fig:matched_inliers} jsou zobrazeny pouze inlier body, které byly po aplikaci RANSAC vyhodnoceny jako konzistentní. Je patrné, že většina těchto bodů leží na statických částech scény, zejména na čarách hřiště a dalších strukturách pozadí, což potvrzuje správnou funkci algoritmu.
+
+Důležitým indikátorem kvality odhadu je také počet nalezených inlierů. V experimentu bylo typicky nalezeno několik desítek až stovek shodných bodů, z nichž významná část byla klasifikována jako inliery. Vyšší počet inlierů obecně indikuje stabilnější a spolehlivější odhad transformace.
+
+Dalším sledovaným parametrem byla konzistence odhadnutého pohybu v rámci jednotlivých segmentů. V případě správného odhadu by měl být směr pohybu kamery v rámci segmentu přibližně konstantní. Experimentální výsledky ukazují, že dominantní směr pohybu se v jednotlivých segmentech skutečně mění jen minimálně, což odpovídá charakteru plynulého pohybu kamery při sledování hry.
+
+Velikost odhadnutého posunu se v jednotlivých segmentech lišila v závislosti na rychlosti pohybu kamery. Při rychlém panningu byly pozorovány větší hodnoty posunu, zatímco při pomalejším pohybu byly tyto hodnoty nižší. Tento trend odpovídá očekávanému chování a potvrzuje správnou interpretaci transformační matice.
+
+Určitým omezením metody je vliv lokálních pohybů objektů, zejména hráčů. Tyto pohyby mohou vést ke vzniku chybných párování, která jsou následně eliminována pomocí RANSAC. Přesto může v některých případech dojít k částečnému zkreslení odhadu, zejména pokud statické struktury nejsou dostatečně výrazné.
+
+Dalším faktorem ovlivňujícím kvalitu odhadu je distribuce příznakových bodů v obraze. Pokud jsou body koncentrovány pouze v jedné části snímku, může být odhad transformace méně přesný. V testovaných datech však byla distribuce bodů dostatečně rovnoměrná, což přispělo ke stabilitě výsledků.
+
+Celkově lze konstatovat, že použitý přístup k odhadu pohybu kamery poskytuje dostatečně přesné a stabilní výsledky pro účely následného modelování rozmazání. Přestože metoda není zcela odolná vůči všem typům chyb, její kombinace s robustním výběrem inlierů a segmentovým zpracováním zajišťuje její praktickou použitelnost v rámci navržené pipeline.
+
+Průměrný odhadnutý posun činil například $d_x \approx 3.2$ px a $d_y \approx 0.8$ px, což odpovídá převážně horizontálnímu pohybu kamery.
+
+\subsubsection{Vyhodnocení debluru}
+% 80--100 řádků
+Pro vyhodnocení kvality obnovy obrazu byly porovnány dva přístupy: Wienerův filtr a metoda Richardson–Lucy. Hodnocení probíhalo kvantitativně pomocí metriky ostrosti založené na varianci Laplaceova operátoru a dále z hlediska výpočetní náročnosti jednotlivých metod.
+
+Na obrázku~\ref{fig:deblur_sharpness} je znázorněno porovnání hodnot ostrosti před a po aplikaci debluru pro vybraný snímek. Z výsledků je patrné, že obě metody vedou ke zvýšení hodnoty metriky ostrosti, což indikuje částečné obnovení vysokofrekvenčních složek obrazu. Wienerův filtr dosahuje vyššího nárůstu této metriky než metoda Richardson–Lucy, což odpovídá agresivnějšímu charakteru jeho dekonvoluce.
+
+Je však důležité poznamenat, že samotná metrika ostrosti nemusí plně odpovídat subjektivní kvalitě obrazu. Zvýšení její hodnoty může být způsobeno nejen skutečným obnovením hran, ale také zesílením šumu. Tento efekt je typický zejména pro Wienerův filtr, který při nevhodně zvoleném parametru $K$ může generovat nežádoucí artefakty.
+
+Druhou sledovanou charakteristikou byla výpočetní náročnost metod, jejíž porovnání je uvedeno na obrázku~\ref{fig:segment_runtime_comparison}. Z výsledků vyplývá, že metoda Richardson–Lucy je ve všech analyzovaných segmentech rychlejší než Wienerův filtr. Rozdíl je nejvýraznější u delších segmentů, kde se kumuluje vyšší počet zpracovávaných snímků.
+
+Z porovnání obou grafů je patrný základní kompromis mezi kvalitou a výpočetní náročností. Wienerův filtr poskytuje výraznější zvýšení metriky ostrosti, avšak za cenu vyšší výpočetní náročnosti a rizika zesílení šumu. Naproti tomu metoda Richardson–Lucy je výpočetně efektivnější a stabilnější, avšak její přínos z hlediska zvýšení ostrosti je omezenější.
+
+Dalším faktorem ovlivňujícím kvalitu výsledků je přesnost odhadu bodové rozptylové funkce (PSF). V experimentu byla odhadnutá PSF velmi krátká (řádově jednotky pixelů), což naznačuje, že skutečné rozmazání je slabé nebo že odhad pohybu není dostatečně přesný. V takovém případě má dekonvoluce omezený efekt, což vysvětluje relativně malé rozdíly mezi původním a rekonstruovaným obrazem.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{img/selected_frame_sharpness_barplot.png}
+    \caption{Porovnání metriky ostrosti před a po debluru pro Wienerův filtr a metodu Richardson–Lucy.}
+    \label{fig:deblur_sharpness}
+\end{figure}
+
+Z provedených experimentů lze vyvodit následující závěry:
+\begin{itemize}
+    \item Wienerův filtr dosahuje vyššího nárůstu metriky ostrosti, avšak za cenu vyšší výpočetní náročnosti a zesílení šumu,
+    \item metoda Richardson–Lucy je výpočetně efektivnější a stabilnější, avšak poskytuje menší zlepšení ostrosti,
+    \item kvalita debluru je silně závislá na přesnosti odhadu PSF,
+    \item při slabém rozmazání nebo nepřesném modelu pohybu je přínos dekonvoluce omezený.
+\end{itemize}
+
+Výsledky ukazují, že klasické dekonvoluční metody mají v daném scénáři omezenou účinnost. Pro dosažení kvalitnějších výsledků by bylo vhodné uvažovat pokročilejší přístupy, například metody založené na prostorově proměnné PSF nebo moderní metody využívající strojové učení.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{img/segment_runtime_comparison.png}
+    \caption{Porovnání výpočetní náročnosti metod debluru.}
+    \label{fig:segment_runtime_comparison}
+\end{figure}
+
+\subsubsection{Vliv parametrů algoritmu}
+% 70--90 řádků
+Kvalita výsledné obnovy obrazu je výrazně ovlivněna volbou parametrů jednotlivých kroků algoritmu. V této části je analyzován vliv klíčových parametrů na výslednou kvalitu debluru a stabilitu výpočtu.
+
+Jedním z nejdůležitějších parametrů je prahová hodnota pro detekci rozmazaných snímků, která je určena pomocí percentilu hodnot ostrosti. Nižší hodnota percentilu vede k výběru menšího množství snímků s výraznějším rozmazáním, zatímco vyšší hodnota zahrnuje širší spektrum snímků, včetně těch s pouze mírným rozmazáním. Příliš nízký práh může způsobit vynechání relevantních segmentů, zatímco příliš vysoký práh vede k aplikaci debluru i na snímky, které jej nevyžadují.
+
+Dalším důležitým parametrem je práh směrovosti, který určuje, které snímky jsou považovány za kandidáty rozmazání pohybem. Vyšší hodnota tohoto prahu zajišťuje, že jsou vybírány pouze snímky s výrazně anizotropním rozmazáním, avšak může vést ke ztrátě některých vhodných kandidátů. Naopak nižší hodnota zvyšuje počet kandidátů, ale zároveň zvyšuje riziko zahrnutí nevhodných snímků.
+
+Z hlediska modelování rozmazání má zásadní vliv parametr $\alpha$, který škáluje délku PSF. Tento parametr určuje, jak výrazné rozmazání bude modelováno. Příliš malá hodnota vede k podhodnocení rozmazání a nedostatečné dekonvoluci, zatímco příliš velká hodnota může způsobit nadměrné zvýraznění hran a vznik artefaktů.
+
+V případě Wienerova filtru hraje klíčovou roli parametr $K$, který reprezentuje poměr výkonu šumu k výkonu signálu. Menší hodnoty $K$ vedou k agresivnější dekonvoluci a vyššímu zvýraznění hran, avšak za cenu zesílení šumu. Naopak vyšší hodnoty $K$ stabilizují výsledek, ale snižují efekt obnovy.
+
+U metody Richardson–Lucy je hlavním parametrem počet iterací. Nízký počet iterací vede k nedostatečné obnově obrazu, zatímco příliš vysoký počet iterací může způsobit zesílení šumu a vznik artefaktů. V praxi se ukazuje, že optimální počet iterací představuje kompromis mezi kvalitou a stabilitou výsledku.
+
+Experimenty ukázaly, že jednotlivé parametry jsou vzájemně provázané a jejich optimální nastavení závisí na konkrétním charakteru vstupního videa. Robustní nastavení parametrů je proto klíčové pro dosažení stabilních a kvalitních výsledků.
+
+Celkově lze konstatovat, že správná volba parametrů má zásadní vliv na kvalitu debluru a že nevhodné nastavení může vést k degradaci obrazu nebo ke zvýšení výpočetní náročnosti bez odpovídajícího přínosu.
+
+\subsubsection{Spektrální analýza rozmazání}
+% 70--90 řádků
+Pro lepší pochopení charakteru rozmazání pohybem byla provedena analýza ve frekvenční oblasti. Fourierova transformace umožňuje reprezentovat obraz jako součet sinusových složek různých frekvencí, přičemž rozmazání se v této oblasti projevuje jako potlačení určitých frekvenčních komponent.
+
+Rozmazání způsobené lineárním pohybem kamery má ve frekvenční oblasti charakteristickou strukturu. Spektrum obrazu obsahuje periodické útlumy (nulové hodnoty), které jsou orientovány kolmo ke směru pohybu. Tyto útlumy odpovídají nulám přenosové funkce PSF a představují ztrátu informace v daných frekvencích.
+
+Na obrázku~\ref{fig:psf_and_spectrum} je znázorněna použitá bodová rozptylová funkce (PSF) a její spektrum. Je patrné, že spektrum obsahuje výrazné směrové struktury, které odpovídají odhadnutému směru pohybu kamery. Tento vztah potvrzuje správnost odhadu pohybu a zároveň ukazuje, jakým způsobem PSF ovlivňuje frekvenční charakteristiky obrazu.
+
+Ve frekvenční oblasti lze rovněž vysvětlit omezení dekonvolučních metod. Inverzní filtrování zesiluje frekvenční složky, které byly potlačeny rozmazáním. V oblastech, kde se přenosová funkce PSF blíží nule, však dochází k výraznému zesílení šumu. Wienerův filtr tento problém řeší zavedením regularizačního členu, který omezuje zesílení těchto frekvencí.
+
+V případě analyzovaného videa bylo pozorováno, že spektrum PSF odpovídá velmi krátké trajektorii pohybu, což znamená, že potlačení frekvencí je relativně slabé. To vysvětluje omezený přínos dekonvoluce, protože nedochází k výrazné ztrátě informací ve frekvenční oblasti.
+
+Spektrální analýza tak poskytuje důležitý nástroj pro interpretaci výsledků debluru. Umožňuje nejen ověřit správnost odhadu PSF, ale také pochopit limity obnovy obrazu v závislosti na charakteru rozmazání.
+
+Z výsledků vyplývá, že při slabém rozmazání pohybem je efekt dekonvoluce omezený, zatímco u výraznějšího rozmazání lze očekávat větší přínos metod pracujících ve frekvenční oblasti. Tato analýza potvrzuje, že účinnost algoritmu je úzce spjata s frekvenčními vlastnostmi degradace obrazu.
+
+\begin{figure}
+    \centering
+    \includegraphics[width=1\linewidth]{img/selected_frame_psf_and_spectrum.png}
+    \caption{Odhadnutá PSF a její spektrum. Krátká PSF indikuje slabé rozmazání a omezený vliv dekonvoluce.}
+    \label{fig:psf_and_spectrum}
+\end{figure}
+
+\subsection{Diskuze}
+
+V této sekci jsou diskutovány dosažené výsledky navrženého algoritmu, jeho přínosy, omezení a možnosti dalšího rozvoje. Pozornost je věnována zejména kvalitě detekce rozmazání, přesnosti odhadu pohybu kamery a účinnosti použitých metod dekonvoluce.
+
+Experimentální výsledky ukazují, že navržená pipeline je schopna spolehlivě identifikovat úseky videa ovlivněné rozmazání pohybem a odhadnout základní parametry pohybu kamery. Zároveň se však ukazuje, že samotná obnova obrazu pomocí klasických dekonvolučních metod je silně závislá na přesnosti odhadu bodové rozptylové funkce (PSF) a na charakteru degradace obrazu.
+
+Diskuze se dále zaměřuje na interpretaci dosažených výsledků v kontextu reálných videosekvencí, kde se často vyskytuje kombinace globálního pohybu kamery a lokálních pohybů objektů. Tyto faktory významně ovlivňují jak stabilitu odhadu pohybu, tak kvalitu výsledné rekonstrukce obrazu.
+
+V neposlední řadě jsou analyzovány možnosti rozšíření navrženého řešení, zejména s ohledem na využití pokročilejších modelů rozmazání a metod založených na strojovém učení, které mohou překonat omezení klasických přístupů.
+
+\subsubsection{Přínosy navrženého řešení}
+
+Navržené řešení představuje komplexní pipeline pro detekci a částečnou obnovu rozmazání ve videu způsobeného pohybem kamery. Hlavním přínosem práce je propojení několika relativně jednoduchých, avšak efektivních metod do jednoho konzistentního celku, který umožňuje automatizované zpracování video sekvence bez nutnosti manuálního zásahu.
+
+Významným přínosem je především robustní detekce rozmazaných snímků. Použití metriky ostrosti založené na varianci Laplaceova operátoru se ukázalo jako výpočetně nenáročné a zároveň dostatečně spolehlivé řešení pro identifikaci kandidátních snímků. Díky využití percentilového prahu je metoda adaptivní vůči různým typům videí a nevyžaduje ladění absolutních hodnot.
+
+Dalším důležitým prvkem je analýza směrovosti rozmazání, která umožňuje odlišit rozmazání pohybu od jiných typů degradace obrazu. Tento krok významně zvyšuje kvalitu celé pipeline, protože omezuje aplikaci dekonvoluce pouze na relevantní snímky. Tím se minimalizuje riziko zhoršení kvality obrazu u snímků, které nejsou ovlivněny pohybovým rozmazáním.
+
+Přínosná je také segmentace videa na úseky s podobnými vlastnostmi rozmazání. Tento přístup umožňuje aplikovat odhad pohybu a dekonvoluci lokálně, což vede k lepší adaptaci na změny v dynamice scény. Oproti globálnímu zpracování celého videa tak dochází ke zvýšení efektivity i kvality výsledků.
+
+Implementace odhadu pohybu kamery pomocí příznakových bodů a robustní metody RANSAC představuje praktické a relativně spolehlivé řešení pro reálná data. Tento přístup je odolný vůči šumu i lokálním pohybům objektů ve scéně, což je v kontextu sportovních videí zásadní.
+
+Celkově lze navržený systém považovat za modulární a rozšiřitelný. Jednotlivé části pipeline jsou implementovány odděleně, což umožňuje jejich snadnou úpravu nebo nahrazení pokročilejšími metodami bez nutnosti zásadních změn v architektuře řešení.
+
+\subsubsection{Omezení a selhání metody}
+
+Navzdory uvedeným přínosům má navržené řešení řadu omezení, která ovlivňují kvalitu výsledků zejména v reálných scénářích. Nejvýznamnějším omezením je přesnost odhadu bodové rozptylové funkce (PSF), která je klíčovým vstupem pro dekonvoluční metody.
+
+V experimentální části bylo pozorováno, že odhadnutá PSF má často velmi malou délku, řádově jednotky pixelů. Tento fakt může být způsoben buď slabým skutečným rozmazáním, nebo nepřesností v odhadu pohybu kamery. V obou případech vede malá PSF k omezené účinnosti dekonvoluce, protože degradace obrazu je příliš slabá na to, aby ji bylo možné výrazně kompenzovat.
+
+Dalším omezením je předpoklad lineárního a prostorově invariantního rozmazání. V reálných videích však může docházet ke složitějším typům pohybu, například k rotaci kamery, změnám rychlosti nebo kombinaci globálního a lokálního pohybu. Tyto jevy nelze přesně modelovat pomocí jednoduché lineární PSF, což vede k nepřesnostem při obnově obrazu.
+
+Klasické dekonvoluční metody, jako je Wienerův filtr nebo Richardson–Lucy, mají rovněž inherentní omezení. Wienerův filtr má tendenci zesilovat šum a vytvářet artefakty při agresivním nastavení parametrů. Metoda Richardson–Lucy je sice stabilnější, ale její efekt je často omezený a vyžaduje vyšší počet iterací, což zvyšuje výpočetní náročnost.
+
+Dalším problémem je závislost kvality výsledků na volbě parametrů, jako je práh směrovosti, počet iterací nebo parametr regularizace. Nevhodné nastavení těchto parametrů může vést k nedostatečné obnově obrazu nebo naopak k degradaci výsledku.
+
+Metoda také předpokládá dostatek výrazných struktur v obraze pro detekci příznakových bodů. V homogenních oblastech nebo při nízkém kontrastu může být odhad pohybu nepřesný, což se následně negativně projeví v kvalitě PSF a dekonvoluce.
+
+\subsubsection{Možná vylepšení}
+
+Pro zlepšení kvality výsledků lze uvažovat několik směrů dalšího vývoje. Jedním z hlavních kroků je zpřesnění odhadu pohybu kamery. Namísto použití pouze dvou snímků by bylo možné využít více snímků v rámci segmentu a provést robustnější odhad pohybu například pomocí akumulace transformací nebo optimalizačních metod.
+
+Další možností je použití pokročilejších modelů rozmazání. Místo jednoduché lineární PSF by bylo možné uvažovat prostorově proměnnou PSF, která by lépe odpovídala reálným podmínkám, zejména při složitějším pohybu kamery.
+
+Zajímavým směrem dalšího vývoje je využití metod strojového učení pro obnovu obrazu. V rámci navržené pipeline jsou již identifikovány inlier body při odhadu pohybu kamery, které reprezentují oblasti konzistentního globálního pohybu. Tyto oblasti lze interpretovat jako spolehlivé regiony scény, na nichž je možné aplikovat pokročilejší metody obnovy.
+
+Jednou z možností je využití neuronových sítí pro deblurring pouze v těchto vybraných oblastech. Takový přístup by umožnil kombinovat výhody klasických metod (interpretovatelnost a nízká výpočetní náročnost) s vysokou kvalitou rekonstrukce poskytovanou moderními modely. Model by mohl být aplikován selektivně pouze na části obrazu, kde je rozmazání nejvýraznější a kde zároveň existuje dostatečně spolehlivý odhad pohybu.
+
+Další variantou je využití inlier bodů jako vstupu pro řízení samotného procesu obnovy. Například by bylo možné vytvořit masku oblastí s vysokou důvěryhodností a na jejím základě adaptivně řídit intenzitu dekonvoluce nebo aplikaci neuronové sítě. Tím by se omezilo riziko vzniku artefaktů v oblastech s vysokým šumem nebo nedostatečnou strukturou.
+
+Významné zlepšení by mohlo přinést také použití moderních deep learning přístupů pro video deblurring, které pracují s více snímky současně a dokáží lépe modelovat časovou konzistenci. Tyto metody by bylo možné integrovat do stávající pipeline jako nadstavbu nad detekcí segmentů rozmazání.
+
+Z hlediska výpočetní efektivity by bylo možné optimalizovat implementaci pomocí paralelizace nebo využití grafických akcelerátorů (GPU), což je zvláště důležité při použití výpočetně náročnějších metod.
+
+Celkově lze konstatovat, že kombinace klasických metod zpracování obrazu s moderními přístupy založenými na umělé inteligenci představuje perspektivní směr dalšího vývoje, který by mohl výrazně zlepšit kvalitu výsledků zejména u složitějších scén.
+
+% ################################
+\section{Závěr}
+Cílem této práce bylo navrhnout a implementovat metodu pro detekci a následnou obnovu rozmazání ve videu způsobeného pohybem kamery. Navržené řešení bylo realizováno jako pipeline složená z několika na sebe navazujících kroků, zahrnujících analýzu ostrosti, detekci kandidátních snímků, analýzu směrovosti rozmazání, odhad pohybu kamery a následnou dekonvoluci obrazu.
+
+V první části byla provedena analýza ostrosti jednotlivých snímků pomocí metriky založené na varianci Laplaceova operátoru. Tento přístup umožnil efektivně identifikovat snímky s nízkou ostrostí a detekovat úseky videa, ve kterých se rozmazání pravděpodobně vyskytuje. Následná analýza směrovosti rozmazání pak umožnila odlišit rozmazání způsobené pohybem od jiných typů degradace obrazu.
+
+Dalším krokem byl odhad globálního pohybu kamery, na jehož základě byla vytvořena bodová rozptylová funkce (PSF), která sloužila jako model rozmazání. Tento model je však zjednodušením reálného procesu a jeho přesnost má zásadní vliv na kvalitu následné obnovy obrazu.
+
+Pro samotnou obnovu obrazu byly využity klasické dekonvoluční metody, zejména Wienerův filtr a metoda Richardson–Lucy. Experimentální výsledky však ukázaly, že tyto metody v daném scénáři neposkytují uspokojivé výsledky. Přestože dochází ke zvýšení metriky ostrosti, vizuální kvalita obrazu se ve většině případů nezlepšuje, ale naopak dochází ke vzniku výrazných artefaktů, jako jsou tzv. duchy, vlnění nebo zesílení šumu.
+
+Tyto nežádoucí efekty jsou pravděpodobně způsobeny kombinací několika faktorů. Jedním z nich může být samotná povaha vstupních videí, která neobsahují dostatečně výrazné lineární pohybové rozmazání, ale spíše složitější nebo slabé degradace, na které zvolený model PSF není vhodný. Dalším faktorem je nepřesnost odhadu pohybu kamery, která vede k chybnému modelu rozmazání a následně k nekorektní dekonvoluci. Významnou roli hraje také nastavení parametrů jednotlivých metod, zejména parametr $K$ u Wienerova filtru nebo počet iterací u metody Richardson–Lucy.
+
+Na základě dosažených výsledků lze konstatovat, že navržená pipeline je schopna spolehlivě detekovat úseky videa s rozmazáním pohybem, avšak samotná fáze obnovy obrazu pomocí klasických dekonvolučních metod není pro daný typ dat dostatečně účinná. V mnoha případech vede aplikace deblurring algoritmů spíše ke zhoršení vizuální kvality obrazu než k jeho zlepšení.
+
+Získané výsledky tak ukazují, že problém obnovy rozmazaného videa je výrazně komplexnější, než jak jej popisuje jednoduchý lineární model rozmazání. Pro dosažení kvalitnějších výsledků by bylo vhodné uvažovat pokročilejší přístupy.
+
+Jedním z možných směrů dalšího vývoje je zpřesnění odhadu pohybu kamery, například využitím metod založených na optickém toku nebo analýze více snímků současně. Dalším důležitým rozšířením je použití komplexnějších modelů rozmazání, například prostorově proměnné PSF, která lépe odpovídá reálnému chování kamery.
+
+Perspektivním směrem je také využití metod strojového učení. Moderní neuronové sítě pro deblurring jsou schopny lépe modelovat složité typy rozmazání a potlačit artefakty vznikající při klasické dekonvoluci. V kombinaci s detekcí relevantních oblastí (např. na základě inlier bodů) by bylo možné aplikovat tyto metody selektivně pouze tam, kde je to skutečně potřeba.
+
+Další možností je využití metod video deblurring, které pracují s více snímky současně a využívají časovou informaci. Tyto přístupy mohou výrazně zlepšit kvalitu rekonstrukce oproti zpracování jednotlivých snímků nezávisle.
+
+Celkově lze říci, že navržené řešení představuje funkční základ pro detekci rozmazání ve videu, avšak zároveň ukazuje limity klasických dekonvolučních metod při praktickém použití. Výsledky této práce tak mohou sloužit jako východisko pro další výzkum zaměřený na pokročilejší a robustnější metody obnovy obrazu.

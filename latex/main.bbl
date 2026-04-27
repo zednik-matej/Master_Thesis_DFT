@@ -1,0 +1,90 @@
+\begin{thebibliography}{10}
+\providecommand{\biburl}[1]{\url{#1}}
+\providecommand{\urlprefix}{Available from: }
+\expandafter\ifx\csname urlstyle\endcsname\relax
+  \providecommand{\doi}[1]{doi:\discretionary{}{}{}#1}\else
+  \providecommand{\doi}{doi:\discretionary{}{}{}\begingroup \urlstyle{rm}\Url}\fi
+\providecommand{\eprint}[2][]{\biburl{#2}}
+
+\bibitem{ConvolutionWiki}
+{Wikimedia Commons}. Convolution Illustrated. Wikimedia Commons [online], 2007, public domain [cit. 2026-01-12].
+\urlprefix\biburl{https://commons.wikimedia.org/wiki/File:Convolution_Illustrated_eng.png}
+
+\bibitem{cernocky2021signals}
+{\v{C}}ernock{\'y}, J. {\'U}vod do sign{\'a}l{\r{u}} a syst{\'e}m{\r{u}}. Studijn{\'i} opora kurzu ISS: Sign{\'a}ly a syst{\'e}my, {\'U}stav po{\v{c}}{\'i}ta{\v{c}}ov{\'e} grafiky a multim{\'e}di{\'i}, Fakulta informa{\v{c}}n{\'i}ch technologi{\'i}, Vysok{\'e} u{\v{c}}en{\'i} technick{\'e} v Brn{\v{e}} [online], 2021, [cit. 2026-01-12].
+\urlprefix\biburl{https://www.fit.vutbr.cz/study/courses/ISS/}
+
+\bibitem{gonzalez2018digital}
+Gonzalez, R.~C.; Woods, R.~E. \emph{Digital Image Processing}. Pearson, fourth edition, 2018, ISBN 978-1-292-22304-9.
+
+\bibitem{ReichlVzorkovani2026}
+Reichl, J.; V{\v{s}}eti{\v{c}}ka, M. Vzorkov{\'a}n{\'i} sign{\'a}lu. Fyzika kolem n{\'a}s [online], [cit. 2026-01-12].
+\urlprefix\biburl{http://fyzika.jreichl.com/main.article/view/1356-vzorkovani-signalu}
+
+\bibitem{MathWorksNyquist}
+{MathWorks}. What Is the Nyquist Theorem. MathWorks, MATLAB \& Simulink [online], 2025, [cit. 2026-01-12].
+\urlprefix\biburl{https://www.mathworks.com/discovery/nyquist-theorem.html}
+
+\bibitem{Reichl2026}
+Reichl, J.; V{\v{s}}eti{\v{c}}ka, M. Kvantov{\'a}n{\'i} sign{\'a}lu. Fyzika kolem n{\'a}s [online], [cit. 2026-01-12].
+\urlprefix\biburl{http://fyzika.jreichl.com/main.article/view/1357-kvantovani-signalu}
+
+\bibitem{Petyovsky}
+Petyovsk{\'y}, P. MPOV -- Reprezentace a vlastnosti obrazov{\'y}ch dat. P{\v{r}}edn{\'a}{\v{s}}ka kurzu BPC-ZVS, Fakulta elektrotechniky a komunika{\v{c}}n{\'i}ch technologi{\'i}, Vysok{\'e} u{\v{c}}en{\'i} technick{\'e} v Brn{\v{e}} [online], studijn{\'i} materi{\'a}ly ke kurzu, 28 slid{\r{u}} [cit. 2026-01-12].
+\urlprefix\biburl{http://vision.uamt.feec.vutbr.cz/ZVS/lectures/04_Reprezentace_a_vlastnosti_obrazovych_dat.pdf}
+
+\bibitem{Tebich2018}
+Tebich, D. \emph{M{\v{e}}{\v{r}}en{\'i} deformac{\'i} pomoc{\'i} digit{\'a}ln{\'i} korelace obrazu}. Master's thesis, {\v{C}}esk{\'e} vysok{\'e} u{\v{c}}en{\'i} technick{\'e} v Praze, {\'U}stav mechaniky, biomechaniky a mechatroniky, Praha, 2018, bakal{\'a}{\v{r}}sk{\'a} pr{\'a}ce [cit. 2026-01-12].
+\urlprefix\biburl{http://hdl.handle.net/10467/79958}
+
+\bibitem{Sajid2023Noise}
+Sajid, H. What Is Noise in Image Processing? -- A Primer. Unite.AI [online], 2023, publikov{\'a}no 2023-11-13 [cit. 2026-01-12].
+\urlprefix\biburl{https://www.unite.ai/cs/what-is-noise-in-image-processing-a-primer/}
+
+\bibitem{Bankhead2022BlurPSF}
+Bankhead, P. Blur \& the PSF. Introduction to Bioimage Analysis (BioImage Book) [online], 2022, cC-BY 4.0 [cit. 2026-01-12].
+\urlprefix\biburl{https://bioimagebook.github.io/chapters/3-fluorescence/2-formation_spatial/formation_spatial.html}
+
+\bibitem{WikiSkriptaVadyOptickychSoustav500895}
+{P{\v{r}}isp{\v{e}}vatel{\'e} WikiSkript}. Vady optick{\'y}ch soustav. WikiSkripta [online], 2025, verze str{\'a}nky ID 500895, posledn{\'i} {\`u}prava 2025-05-24 [cit. 2026-01-14].
+\urlprefix\biburl{https://www.wikiskripta.eu}
+
+\bibitem{Strachota2022}
+Strachota, T. Transformace obrazu do frekven{\v{c}}n{\'i} oblasti a jejich aplikace. \emph{Rozhledy}, 2022, (česky).
+
+\bibitem{Sojka2011DZO}
+Sojka, E.; Gaura, J.; Krumnikl, M. \emph{Matematick{\'e} z{\'a}klady digit{\'a}ln{\'i}ho zpracov{\'a}n{\'i} obrazu}. Ostrava: V{\v{S}}B--Technick{\'a} univerzita Ostrava, 2011.
+
+\bibitem{Navarro2011MotionBlur}
+Navarro, F.; Seron, F.~J.; Gutierrez, D. Motion Blur Rendering: State of the Art. \emph{Computer Graphics Forum}, volume~30, no.~1, 2011: pp. 3--26, \doi{10.1111/j.1467-8659.2010.01840.x}.
+
+\bibitem{HartleyZisserman2004}
+Hartley, R.; Zisserman, A. \emph{Multiple View Geometry in Computer Vision}. Cambridge: Cambridge University Press, second edition, 2004, ISBN 978-0521540513.
+
+\bibitem{Szeliski2022}
+Szeliski, R. \emph{Computer Vision: Algorithms and Applications}. Springer, second edition, 2022, dostupn{\'e} tak{\'e} online: \url{https://szeliski.org/Book/} [cit. 2026-01-12].
+
+\bibitem{Wiegand2003H264}
+Wiegand, T.; Sullivan, G.~J.; Bjontegaard, G.; et al. Overview of the H.264/AVC Video Coding Standard. \emph{IEEE Transactions on Circuits and Systems for Video Technology}, volume~13, no.~7, 2003: pp. 560--576.
+
+\bibitem{HornSchunck1981}
+Horn, B. K.~P.; Schunck, B.~G. Determining Optical Flow. \emph{Artificial Intelligence}, volume~17, no. 1--3, 1981: pp. 185--203, \doi{10.1016/0004-3702(81)90024-2}.
+
+\bibitem{LucasKanade1981}
+Lucas, B.~D.; Kanade, T. An Iterative Image Registration Technique with an Application to Stereo Vision. 1981.
+
+\bibitem{Wang2004SSIM}
+Wang, Z.; Bovik, A.~C.; Sheikh, H.~R.; et al. Image Quality Assessment: From Error Visibility to Structural Similarity. \emph{IEEE Transactions on Image Processing}, volume~13, no.~4, 2004: pp. 600--612, \doi{10.1109/TIP.2003.819861}.
+
+\bibitem{ITURBT500}
+{ITU-R}. Recommendation ITU-R BT.500: Methodologies for the subjective assessment of the quality of television images. International Telecommunication Union, Radiocommunication Sector, [cit. 2026-01-12].
+\urlprefix\biburl{https://www.itu.int/rec/R-REC-BT.500/}
+
+\bibitem{ITUTP910}
+{ITU-T}. Recommendation ITU-T P.910: Subjective video quality assessment methods for multimedia applications. International Telecommunication Union, Telecommunication Standardization Sector, [cit. 2026-01-12].
+\urlprefix\biburl{https://www.itu.int/rec/T-REC-P.910/}
+
+\bibitem{matlab}
+{The MathWorks, Inc.} MATLAB. \url{https://www.mathworks.com}, 2023, accessed: 2026-04-10.
+
+\end{thebibliography}
