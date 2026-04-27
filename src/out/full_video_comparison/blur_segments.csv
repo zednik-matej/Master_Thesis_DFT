@@ -1,0 +1,5 @@
+startFrame,endFrame,startTime_s,endTime_s,length_frames
+1,3,0,0.08,3
+16,38,0.6,1.48,23
+252,373,10.04,14.88,122
+571,572,22.8,22.84,2
